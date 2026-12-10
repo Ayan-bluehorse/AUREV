@@ -1,0 +1,223 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-capsule-builder="{{ section.id }}">
+  <div class="page-width">
+    <div style="margin-bottom:2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="aurev-eyebrow" style="margin-bottom:0.45rem;">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="h2" style="margin:0;">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.subtext != blank -%}
+        <p class="text-muted" style="margin:0; max-width:26rem; font-size:0.875rem;">{{ section.settings.subtext | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="aurev-capsule">
+      <div class="aurev-capsule__slots">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign slot_col = block.settings.collection
+            assign slot_products = slot_col.products
+            if slot_products == blank or slot_products.size == 0
+              assign slot_products = collections.all.products
+            endif
+          -%}
+          <div class="aurev-capsule__slot" data-capsule-slot="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+            <div class="aurev-capsule__slot-head">
+              <span class="aurev-eyebrow">0{{ forloop.index }} / {{ block.settings.slot_label | default: 'Piece' | escape }}</span>
+              <span class="text-muted" style="font-size:0.75rem;" data-slot-selected-name></span>
+            </div>
+            <div class="aurev-capsule__options">
+              {%- assign opt_count = 0 -%}
+              {%- for prod in slot_products -%}
+                {%- if prod.available and opt_count < 3 -%}
+                  {%- assign opt_count = opt_count | plus: 1 -%}
+                  {%- assign pv = prod.selected_or_first_available_variant -%}
+                  <button
+                    type="button"
+                    class="aurev-capsule__option{% if opt_count == 1 %} is-selected{% endif %}"
+                    data-capsule-option
+                    data-variant-id="{{ pv.id }}"
+                    data-price="{{ pv.price }}"
+                    data-price-formatted="{{ pv.price | money }}"
+                    data-title="{{ prod.title | escape }}"
+                    data-img="{% if prod.featured_media %}{{ prod.featured_media | image_url: width: 240 }}{% endif %}"
+                    aria-pressed="{% if opt_count == 1 %}true{% else %}false{% endif %}"
+                  >
+                    <span class="aurev-capsule__opt-thumb">
+                      {%- if prod.featured_media -%}
+                        <img src="{{ prod.featured_media | image_url: width: 200 }}" alt="{{ prod.title | escape }}" width="200" height="266" loading="lazy">
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag }}
+                      {%- endif -%}
+                    </span>
+                    <span class="aurev-capsule__opt-title">{{ prod.title | escape }}</span>
+                    <span class="aurev-capsule__opt-price price">{{ pv.price | money }}</span>
+                  </button>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <aside class="aurev-capsule__summary">
+        <span class="aurev-eyebrow" style="margin-bottom:0.5rem;">Your Coordinated Edit</span>
+        <h3 class="h3" style="margin:0 0 1rem;">Wardrobe Summary</h3>
+        <div class="aurev-capsule__summary-list" data-capsule-summary-list></div>
+        <div class="aurev-capsule__summary-foot">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1rem;">
+            <span class="text-muted" style="font-size:0.875rem;">Total (<span data-capsule-count>0</span> pieces)</span>
+            <strong class="price" style="font-size:1.15rem;" data-capsule-total></strong>
+          </div>
+          <button type="button" class="button button--full" data-capsule-add-all>
+            {{ section.settings.button_label | default: 'Add Wardrobe to Bag' | escape }}
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-capsule-builder="{{ section.id }}"]');
+    if (!root) return;
+    const slots = root.querySelectorAll('[data-capsule-slot]');
+    const listEl = root.querySelector('[data-capsule-summary-list]');
+    const countEl = root.querySelector('[data-capsule-count]');
+    const totalEl = root.querySelector('[data-capsule-total]');
+    const addAllBtn = root.querySelector('[data-capsule-add-all]');
+    if (!slots.length || !listEl) return;
+
+    const formatMoney = (cents) => {
+      const currency = (window.theme && window.theme.currency) || 'USD';
+      const locale = (window.theme && window.theme.locale) || undefined;
+      try {
+        return new Intl.NumberFormat(locale, { style: 'currency', currency }).format((cents || 0) / 100);
+      } catch (e) {
+        return `${currency} ${((cents || 0) / 100).toFixed(2)}`;
+      }
+    };
+
+    const refreshSummary = () => {
+      const selected = [];
+      let totalCents = 0;
+      slots.forEach((slot) => {
+        const active = slot.querySelector('[data-capsule-option].is-selected');
+        const nameLbl = slot.querySelector('[data-slot-selected-name]');
+        if (active) {
+          const title = active.dataset.title || '';
+          const price = Number(active.dataset.price || 0);
+          totalCents += price;
+          if (nameLbl) nameLbl.textContent = title;
+          selected.push({
+            id: Number(active.dataset.variantId),
+            title,
+            priceFormatted: active.dataset.priceFormatted || formatMoney(price),
+            img: active.dataset.img || ''
+          });
+        }
+      });
+
+      listEl.innerHTML = selected
+        .map(
+          (item) =>
+            `<div class="aurev-capsule__sum-row">${
+              item.img ? `<img src="${item.img}" alt="" width="40" height="52">` : ''
+            }<div style="min-width:0; flex:1;"><div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.85rem;">${item.title}</div><div class="text-muted price" style="font-size:0.78rem;">${item.priceFormatted}</div></div></div>`
+        )
+        .join('');
+
+      if (countEl) countEl.textContent = String(selected.length);
+      if (totalEl) totalEl.textContent = formatMoney(totalCents);
+      if (addAllBtn) addAllBtn.disabled = selected.length === 0;
+    };
+
+    slots.forEach((slot) => {
+      slot.querySelectorAll('[data-capsule-option]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          slot.querySelectorAll('[data-capsule-option]').forEach((o) => {
+            const isMatch = o === btn;
+            o.classList.toggle('is-selected', isMatch);
+            o.setAttribute('aria-pressed', String(isMatch));
+          });
+          refreshSummary();
+        });
+      });
+    });
+
+    if (addAllBtn) {
+      addAllBtn.addEventListener('click', async () => {
+        const items = [];
+        root.querySelectorAll('[data-capsule-option].is-selected').forEach((btn) => {
+          const vid = Number(btn.dataset.variantId);
+          if (vid) items.push({ id: vid, quantity: 1 });
+        });
+        if (!items.length) return;
+        const orig = addAllBtn.textContent;
+        addAllBtn.disabled = true;
+        addAllBtn.textContent = 'Adding Wardrobe...';
+        try {
+          const res = await fetch(`${window.theme.routes.cart_add_url}.js`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ items })
+          });
+          if (res.ok) {
+            addAllBtn.textContent = 'Added to Bag';
+            const drawer = document.querySelector('cart-drawer');
+            if (drawer) {
+              await drawer.refresh();
+              drawer.open(false);
+            }
+          }
+        } catch (e) {
+        } finally {
+          setTimeout(() => {
+            addAllBtn.disabled = false;
+            addAllBtn.textContent = orig;
+          }, 1600);
+        }
+      });
+    }
+
+    refreshSummary();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Capsule wardrobe builder",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "default": "02 / Wardrobe System", "label": "Eyebrow label" },
+    { "type": "text", "id": "heading", "default": "Capsule Wardrobe Builder", "label": "Heading" },
+    { "type": "text", "id": "subtext", "default": "Select one piece from each category to build a coordinated seasonal wardrobe.", "label": "Subtext" },
+    { "type": "text", "id": "button_label", "default": "Add Wardrobe to Bag", "label": "Button label" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
+  ],
+  "blocks": [
+    {
+      "type": "slot",
+      "name": "Wardrobe slot",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "slot_label", "default": "Top", "label": "Category label" },
+        { "type": "collection", "id": "collection", "label": "Collection for this slot" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Capsule wardrobe builder",
+      "blocks": [
+        { "type": "slot", "settings": { "slot_label": "Outerwear" } },
+        { "type": "slot", "settings": { "slot_label": "Tops & Knitwear" } },
+        { "type": "slot", "settings": { "slot_label": "Bottoms" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

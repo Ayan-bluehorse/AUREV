@@ -1,0 +1,147 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-shop-movement="{{ section.id }}">
+  <div class="page-width">
+    <div style="margin-bottom:2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="aurev-eyebrow" style="margin-bottom:0.45rem;">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="h2" style="margin:0;">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.subtext != blank -%}
+        <p class="text-muted" style="margin:0; max-width:26rem; font-size:0.875rem;">{{ section.settings.subtext | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="aurev-movement">
+      <div class="aurev-movement__stage">
+        {%- if section.settings.video != blank -%}
+          {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: 'aurev-movement__video' }}
+        {%- elsif section.settings.image != blank -%}
+          {% render 'responsive-image', image: section.settings.image, loading: 'lazy', sizes: '(min-width: 990px) 58vw, 100vw', alt: section.settings.heading, class: 'aurev-movement__video' %}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'aurev-movement__video' }}
+        {%- endif -%}
+
+        {%- assign marker_num = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product != blank -%}
+            {%- assign marker_num = marker_num | plus: 1 -%}
+            <button
+              type="button"
+              class="aurev-lookbook__pin{% if marker_num == 1 %} is-active{% endif %}"
+              data-mv-pin="{{ marker_num }}"
+              aria-label="Inspect {{ block.settings.product.title | escape }}"
+              style="left:{{ block.settings.x }}%; top:{{ block.settings.y }}%;"
+              {{ block.shopify_attributes }}
+            >
+              <span>{{ marker_num }}</span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div class="aurev-movement__badge">
+          <span class="aurev-eyebrow" style="color:#faf8f5;">In Motion</span>
+        </div>
+      </div>
+
+      <div class="aurev-movement__rail">
+        <div class="aurev-lookbook__panel-head">
+          <span class="aurev-eyebrow">Featured in Motion</span>
+          <span class="text-muted" style="font-size:0.75rem; font-variant-numeric:tabular-nums;">{{ marker_num }} Pieces</span>
+        </div>
+
+        <div class="aurev-lookbook__list">
+          {%- assign rail_num = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- assign mp = block.settings.product -%}
+            {%- if mp != blank -%}
+              {%- assign rail_num = rail_num | plus: 1 -%}
+              {%- assign mpv = mp.selected_or_first_available_variant -%}
+              <div class="aurev-lookbook__item{% if rail_num == 1 %} is-active{% endif %}" data-mv-card="{{ rail_num }}" {{ block.shopify_attributes }}>
+                <a href="{{ mp.url }}" class="aurev-lookbook__thumb">
+                  {%- if mp.featured_media -%}
+                    {% render 'responsive-image', image: mp.featured_media, loading: 'eager', sizes: '160px', alt: mp.title %}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </a>
+                <div class="aurev-lookbook__info">
+                  <div class="aurev-lookbook__top">
+                    <span class="aurev-lookbook__num">0{{ rail_num }}</span>
+                    {%- if block.settings.feature_note != blank -%}
+                      <span>{{ block.settings.feature_note | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                  <h3 class="aurev-lookbook__title"><a href="{{ mp.url }}">{{ mp.title | escape }}</a></h3>
+                  <div class="aurev-lookbook__price price">{{ mpv.price | money }}</div>
+                  <div class="aurev-lookbook__actions">
+                    {%- if mp.has_only_default_variant -%}
+                      <product-form>
+                        {%- form 'product', mp -%}
+                          <input type="hidden" name="id" value="{{ mpv.id }}">
+                          <button type="submit" class="aurev-lookbook__add" {% unless mpv.available %}disabled{% endunless %}>Add to Bag</button>
+                        {%- endform -%}
+                      </product-form>
+                    {%- else -%}
+                      <button type="button" class="aurev-lookbook__add" data-quick-view="{{ mp.url }}">Select Size</button>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- else -%}
+            <p class="text-muted" style="padding:1.5rem;">Add product marker blocks to tag garments in motion.</p>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-shop-movement="{{ section.id }}"]');
+    if (!root) return;
+    const pins = root.querySelectorAll('[data-mv-pin]');
+    const cards = root.querySelectorAll('[data-mv-card]');
+    const activate = (idx) => {
+      pins.forEach((p) => p.classList.toggle('is-active', p.dataset.mvPin === String(idx)));
+      cards.forEach((c) => c.classList.toggle('is-active', c.dataset.mvCard === String(idx)));
+    };
+    pins.forEach((p) => {
+      p.addEventListener('click', () => activate(p.dataset.mvPin));
+      p.addEventListener('mouseenter', () => activate(p.dataset.mvPin));
+    });
+    cards.forEach((c) => c.addEventListener('mouseenter', () => activate(c.dataset.mvCard)));
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Shop the movement",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "default": "03 / Performance Film", "label": "Eyebrow label" },
+    { "type": "text", "id": "heading", "default": "Shop the Movement", "label": "Heading" },
+    { "type": "text", "id": "subtext", "default": "Select a marker on the film to inspect activewear pieces in motion.", "label": "Subtext" },
+    { "type": "video", "id": "video", "label": "Movement video (autoplay, muted)" },
+    { "type": "image_picker", "id": "image", "label": "Fallback image (when no video)" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "marker",
+      "name": "Video product marker",
+      "limit": 4,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "feature_note", "default": "4-Way Stretch", "label": "Performance note" },
+        { "type": "range", "id": "x", "min": 10, "max": 90, "step": 2, "default": 44, "unit": "%", "label": "Horizontal position" },
+        { "type": "range", "id": "y", "min": 10, "max": 90, "step": 2, "default": 48, "unit": "%", "label": "Vertical position" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Shop the movement" }]
+}
+{% endschema %}

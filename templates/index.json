@@ -536,6 +536,70 @@
         "color_scheme": "scheme-1"
       }
     },
+    "drop_spotlight": {
+      "type": "drop-spotlight",
+      "settings": {
+        "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
+        "eyebrow": "DROP 01 / LIMITED RELEASE",
+        "heading": "Numbered Atelier Edition",
+        "text": "<p>Produced in strictly numbered batches from traceable European mills. Once sold through, silhouettes are archived.</p>",
+        "show_countdown": true,
+        "timer_label": "Release Closes In",
+        "end_date": "2027-02-01T23:59:59Z",
+        "show_scarcity": true,
+        "button_label": "Explore Release",
+        "button_link": "",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "capsule_builder": {
+      "type": "capsule-builder",
+      "blocks": {
+        "slot_1": {
+          "type": "slot",
+          "settings": {
+            "slot_label": "Outerwear & Layers",
+            "collection": "all"
+          }
+        },
+        "slot_2": {
+          "type": "slot",
+          "settings": {
+            "slot_label": "Activewear",
+            "collection": "aurev-activewear"
+          }
+        },
+        "slot_3": {
+          "type": "slot",
+          "settings": {
+            "slot_label": "Accessories",
+            "collection": "aurev-accessories"
+          }
+        }
+      },
+      "block_order": [
+        "slot_1",
+        "slot_2",
+        "slot_3"
+      ],
+      "settings": {
+        "eyebrow": "02 / Wardrobe System",
+        "heading": "Capsule Wardrobe Builder",
+        "subtext": "Select one piece from each category to build a coordinated seasonal wardrobe.",
+        "button_label": "Add Wardrobe to Bag",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "shop_the_movement": {
+      "type": "shop-the-movement",
+      "settings": {
+        "eyebrow": "03 / Performance Film",
+        "heading": "Shop the Movement",
+        "subtext": "Select a marker on the film to inspect activewear pieces in motion.",
+        "image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
+        "color_scheme": "scheme-1"
+      }
+    },
     "countdown_banner": {
       "type": "countdown-banner",
       "settings": {
@@ -568,6 +632,9 @@
     "product_tabs",
     "shop_the_look",
     "editorial_showcase",
+    "capsule_builder",
+    "shop_the_movement",
+    "drop_spotlight",
     "image_comparison",
     "testimonials",
     "trust_badges",

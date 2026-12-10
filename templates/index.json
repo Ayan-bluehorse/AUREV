@@ -1,0 +1,524 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "slideshow": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Minimalist_Neutral_Fashion_Editorial-1_d2cf70b3-c9fb-4cb2-a1bd-e95fcc1fe8ad.png",
+            "mobile_image": "shopify://shop_images/Architectural_Elegance_in_Neutrals-2_ecb52d18-9113-4592-ba1a-9808c671a583.png",
+            "overlay_opacity": 40,
+            "heading": "Aurev Autumn / Winter",
+            "subheading": "Tailored silhouettes crafted in natural fibers.",
+            "content_vertical": "bottom",
+            "content_horizontal": "left",
+            "mobile_content_vertical": "inherit",
+            "mobile_content_horizontal": "inherit",
+            "button_label": "Explore Collection",
+            "button_link": "",
+            "button_style": "inherit"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
+            "mobile_image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
+            "overlay_opacity": 40,
+            "heading": "New Silhouettes",
+            "subheading": "Architectural tailoring for effortless movement.",
+            "content_vertical": "bottom",
+            "content_horizontal": "left",
+            "mobile_content_vertical": "inherit",
+            "mobile_content_horizontal": "inherit",
+            "button_label": "Shop New Arrivals",
+            "button_link": "",
+            "button_style": "inherit"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ],
+      "settings": {
+        "banner_size": "custom",
+        "image_position": "top",
+        "height": 75,
+        "mobile_banner_size": "same",
+        "mobile_height": 65,
+        "mobile_image_position": "top",
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "color_scheme": "scheme-3"
+      }
+    },
+    "marquee": {
+      "type": "scrolling-marquee",
+      "blocks": {
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Natural Fibers"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "Timeless Tailoring"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Complimentary Shipping Over $150"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "settings": {
+        "speed": 25,
+        "color_scheme": "scheme-2"
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "New Arrivals",
+        "collection": "aurev-accessories",
+        "layout_style": "grid",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "show_view_all": true,
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "featured_carousel": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Seasonal Carousel",
+        "collection": "aurev-activewear",
+        "layout_style": "carousel",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "show_view_all": true,
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "color_scheme": "scheme-2"
+      }
+    },
+    "collection_list": {
+      "type": "collection-list",
+      "blocks": {
+        "c1": {
+          "type": "collection",
+          "settings": {
+            "collection": "aurev-mens-fashion",
+            "custom_title": ""
+          }
+        },
+        "c2": {
+          "type": "collection",
+          "settings": {
+            "collection": "aurev-streetwear",
+            "custom_title": ""
+          }
+        },
+        "c3": {
+          "type": "collection",
+          "settings": {
+            "collection": "aurev-womens-fashion",
+            "custom_title": ""
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "settings": {
+        "title": "Shop by Category",
+        "card_style": "portrait",
+        "image_position": "top",
+        "columns": 3,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "bento_grid": {
+      "type": "bento-grid",
+      "blocks": {
+        "t1": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/9d9b874b8b6c_a_crisp_realistic_outdoor_urban_portrait_scene_a.png",
+            "title": "Outerwear",
+            "subtitle": "Explore the edit",
+            "link": ""
+          }
+        },
+        "t2": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/7f69c8a0afaa_a_lifestyle_photo_of_the_same_young_adult_man_whi.png",
+            "title": "Knitwear",
+            "subtitle": "Merino & Cashmere",
+            "link": ""
+          }
+        },
+        "tile_NWDYaL": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/1fa830b18e55_a_high_quality_lifestyle_photo_of_the_same_young_a.png",
+            "title": "Outerwear",
+            "subtitle": "Explore the edit",
+            "link": ""
+          }
+        },
+        "t3": {
+          "type": "tile",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/1e27e7f11c46_a_crisp_realistic_high_quality_outdoor_sports_st.png",
+            "title": "Accessories",
+            "subtitle": "Leather & Silk",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "tile_NWDYaL",
+        "t3"
+      ],
+      "settings": {
+        "heading": "Seasonal Highlights",
+        "image_ratio": "4 / 5",
+        "image_position": "top",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "image_with_text": {
+      "type": "image-with-text",
+      "settings": {
+        "layout": "image-left",
+        "image": "shopify://shop_images/9d9b874b8b6c_a_crisp_realistic_outdoor_urban_portrait_scene_a.png",
+        "eyebrow": "The Atelier",
+        "heading": "Craftsmanship & Materiality",
+        "text": "<p>Every garment is cut from traceable natural fibers with enduring construction.</p>",
+        "button_label": "Our Story",
+        "button_link": "",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "product_tabs": {
+      "type": "product-tabs",
+      "blocks": {
+        "tab_1": {
+          "type": "tab",
+          "settings": {
+            "title": "Mens's Fashion",
+            "collection": "aurev-mens-fashion"
+          }
+        },
+        "tab_2": {
+          "type": "tab",
+          "settings": {
+            "title": "Women's Fashion",
+            "collection": "aurev-womens-fashion"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2"
+      ],
+      "settings": {
+        "heading": "Curated Edits",
+        "limit": 4,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "shop_the_look": {
+      "type": "shop-the-look",
+      "blocks": {
+        "product_pin_DRQ33k": {
+          "type": "product_pin",
+          "settings": {
+            "product": "",
+            "x": 50,
+            "y": 50
+          }
+        },
+        "product_pin_Rwr6tx": {
+          "type": "product_pin",
+          "settings": {
+            "product": "aurev-black-joggers",
+            "x": 50,
+            "y": 90
+          }
+        },
+        "product_pin_fEBHkn": {
+          "type": "product_pin",
+          "settings": {
+            "product": "aurev-brown-cable-knit-sweater",
+            "x": 30,
+            "y": 38
+          }
+        }
+      },
+      "block_order": [
+        "product_pin_DRQ33k",
+        "product_pin_Rwr6tx",
+        "product_pin_fEBHkn"
+      ],
+      "settings": {
+        "heading": "Shop the Look",
+        "image": "shopify://shop_images/6da382322c8c_a_clean_studio_portrait_product_photo_a_young_a.png",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "image_comparison": {
+      "type": "image-comparison",
+      "settings": {
+        "heading": "Fabric & Finish",
+        "image_ratio": "16 / 9",
+        "image_position": "top",
+        "show_labels": true,
+        "before_image": "shopify://shop_images/1fa830b18e55_a_high_quality_lifestyle_photo_of_the_same_young_a.png",
+        "before_label": "Before",
+        "after_image": "shopify://shop_images/7f69c8a0afaa_a_lifestyle_photo_of_the_same_young_adult_man_whi.png",
+        "after_label": "After",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "q1": {
+          "type": "quote",
+          "settings": {
+            "quote": "Impeccable drape and weight. A permanent staple in my wardrobe.",
+            "author": "Clara M., Paris"
+          }
+        },
+        "q2": {
+          "type": "quote",
+          "settings": {
+            "quote": "Quiet luxury that wears effortlessly.",
+            "author": "Elena R., Milan"
+          }
+        },
+        "q3": {
+          "type": "quote",
+          "settings": {
+            "quote": "The wool coat silhouette is unmatched.",
+            "author": "Marcus T., London"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "settings": {
+        "heading": "Press & Client Notes",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "trust_badges": {
+      "type": "trust-badges",
+      "blocks": {
+        "b1": {
+          "type": "badge",
+          "settings": {
+            "icon": "truck",
+            "title": "Complimentary Shipping",
+            "text": "On all orders over $150"
+          }
+        },
+        "b2": {
+          "type": "badge",
+          "settings": {
+            "icon": "refresh",
+            "title": "30-Day Returns",
+            "text": "On all orders over $150"
+          }
+        },
+        "b3": {
+          "type": "badge",
+          "settings": {
+            "icon": "shield-check",
+            "title": "Secure Checkout",
+            "text": "On all orders over $150"
+          }
+        },
+        "b4": {
+          "type": "badge",
+          "settings": {
+            "icon": "package",
+            "title": "Plastic-Free Packaging",
+            "text": "On all orders over $150"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    },
+    "logo_list": {
+      "type": "logo-list",
+      "blocks": {
+        "l1": {
+          "type": "logo",
+          "settings": {
+            "image": "shopify://shop_images/AUREV_Minimalist_Black_Logo.png",
+            "name": "VOGUE"
+          }
+        },
+        "logo_NxjCMe": {
+          "type": "logo",
+          "settings": {
+            "image": "shopify://shop_images/AUREV_Minimalist_Black_Logo.png",
+            "name": "VOGUE"
+          }
+        },
+        "logo_efWtyi": {
+          "type": "logo",
+          "settings": {
+            "image": "shopify://shop_images/AUREV_Minimalist_Black_Logo.png",
+            "name": "VOGUE"
+          }
+        },
+        "logo_hd9r7C": {
+          "type": "logo",
+          "settings": {
+            "image": "shopify://shop_images/AUREV_Minimalist_Black_Logo.png",
+            "name": "VOGUE"
+          }
+        }
+      },
+      "block_order": [
+        "l1",
+        "logo_NxjCMe",
+        "logo_efWtyi",
+        "logo_hd9r7C"
+      ],
+      "settings": {
+        "heading": "As Featured In",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "f1": {
+          "type": "faq",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We accept unworn returns with original tags within 30 days of delivery.</p>"
+          }
+        },
+        "f2": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "<p>We accept unworn returns with original tags within 30 days of delivery.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2"
+      ],
+      "settings": {
+        "heading": "Frequently Asked Questions",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "featured_blog": {
+      "type": "featured-blog",
+      "settings": {
+        "heading": "The Journal",
+        "blog": "fashion-trends",
+        "post_limit": 3,
+        "columns_desktop": "3",
+        "image_ratio": "1 / 1",
+        "show_view_all": true,
+        "show_tag_badge": true,
+        "show_brand_watermark": true,
+        "show_date": true,
+        "show_reading_time": true,
+        "show_excerpt": true,
+        "show_read_more": true,
+        "read_more_label": "Read More",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "countdown_banner": {
+      "type": "countdown-banner",
+      "settings": {
+        "heading": "Private Archive Release",
+        "subtext": "Limited seasonal pieces available until the release window closes.",
+        "end_date": "2026-12-31T23:59:59Z",
+        "button_label": "Explore Release",
+        "button_link": "",
+        "color_scheme": "scheme-3"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading": "Join the Atelier",
+        "subtext": "Private previews, lookbooks, and seasonal releases.",
+        "button_label": "Subscribe",
+        "color_scheme": "scheme-2"
+      }
+    }
+  },
+  "order": [
+    "slideshow",
+    "marquee",
+    "featured_collection",
+    "featured_carousel",
+    "collection_list",
+    "bento_grid",
+    "image_with_text",
+    "product_tabs",
+    "shop_the_look",
+    "image_comparison",
+    "testimonials",
+    "trust_badges",
+    "logo_list",
+    "faq",
+    "featured_blog",
+    "countdown_banner",
+    "newsletter"
+  ]
+}

@@ -1,0 +1,36 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}<h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    <div class="grid grid--1-col grid--3-col-desktop">
+      {%- for block in section.blocks -%}
+        <blockquote {{ block.shopify_attributes }} style="margin:0; padding:1.75rem; border:1px solid var(--color-border); display:grid; gap:1rem;" data-animate>
+          <p style="margin:0; font-family:var(--font-heading--family); font-size:1.125rem;">&ldquo;{{ block.settings.quote | escape }}&rdquo;</p>
+          <footer class="text-muted" style="font-size:0.8125rem;">&mdash; {{ block.settings.author | escape }}</footer>
+        </blockquote>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Press & Client Notes", "label": "Heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "quote", "default": "Impeccable drape and weight. A permanent staple in my wardrobe.", "label": "Quote" },
+        { "type": "text", "id": "author", "default": "Clara M., Paris", "label": "Author" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Testimonials", "blocks": [{ "type": "quote" }, { "type": "quote" }, { "type": "quote" }] }
+  ]
+}
+{% endschema %}

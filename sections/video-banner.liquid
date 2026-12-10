@@ -1,0 +1,35 @@
+<section class="full-width hero-editorial color-{{ section.settings.color_scheme }} color-section">
+  {%- if section.settings.video != blank -%}
+    {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, controls: section.settings.show_controls, class: 'hero-editorial__media' }}
+  {%- else -%}
+    {% render 'responsive-image', image: section.settings.poster, class: 'hero-editorial__media', loading: 'lazy', sizes: '100vw', max_width: 2400, alt: section.settings.heading, placeholder: 'lifestyle-2' %}
+  {%- endif -%}
+  <div class="hero-editorial__overlay" aria-hidden="true"></div>
+  <div class="page-width" style="width:100%;">
+    <div class="hero-editorial__content" data-animate>
+      {%- if section.settings.heading != blank -%}<h2 class="h1">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.subheading != blank -%}<p>{{ section.settings.subheading | escape }}</p>{%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        {%- assign v_url = section.settings.button_link | default: routes.all_products_collection_url -%}
+        {% render 'button', label: section.settings.button_label, url: v_url %}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Video banner",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Shopify-hosted video" },
+    { "type": "image_picker", "id": "poster", "label": "Fallback poster image" },
+    { "type": "checkbox", "id": "show_controls", "default": false, "label": "Show video controls" },
+    { "type": "text", "id": "heading", "default": "In Motion", "label": "Heading" },
+    { "type": "text", "id": "subheading", "default": "Fluid silhouettes designed for movement.", "label": "Subheading" },
+    { "type": "text", "id": "button_label", "default": "Discover", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" }
+  ],
+  "presets": [{ "name": "Video banner" }]
+}
+{% endschema %}

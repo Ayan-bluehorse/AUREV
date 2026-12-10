@@ -1,0 +1,87 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:general.header",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "announcement_1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Complimentary shipping on orders over $150",
+            "link": "",
+            "icon": "none"
+          }
+        }
+      },
+      "block_order": [
+        "announcement_1"
+      ],
+      "settings": {
+        "layout_style": "single",
+        "rotate_speed": 5,
+        "countdown_end": "",
+        "countdown_cta": "Explore",
+        "enable_dismiss": false,
+        "color_scheme": "scheme-3"
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "mega_menu_1": {
+          "type": "mega_menu",
+          "settings": {
+            "menu_item": "Catalog",
+            "mega_style": "columns",
+            "badge_text": "Sale",
+            "badge_bg_color": "#F20000",
+            "badge_text_color": "#faf8f5",
+            "badge_animation": "pulse",
+            "promo_image": "shopify://shop_images/Urban_Streetwear_Crew_on_Concrete-3_fd19952e-5b54-482a-9a30-ecf218493b3e.png",
+            "promo_heading": "",
+            "promo_link": "",
+            "promo_image_2": "shopify://shop_images/Elevated_Neutral_Activewear_Studio-3_054ea54a-9b8c-40da-a23f-1f605e4dc350.png",
+            "promo_heading_2": "",
+            "promo_link_2": "",
+            "featured_collection": "automated-collection",
+            "featured_products": [
+              "aurev-beige-chinos",
+              "aurev-beige-scarf",
+              "aurev-beige-trench-coat",
+              "aurev-black-crossbody-bag"
+            ]
+          }
+        }
+      },
+      "block_order": [
+        "mega_menu_1"
+      ],
+      "settings": {
+        "header_style": "inline",
+        "sticky_mode": "always",
+        "header_height": 72,
+        "menu": "main-menu",
+        "mobile_menu_style": "left-drawer",
+        "enable_mobile_bottom_nav": false,
+        "search_style": "right-drawer",
+        "popular_searches": "Linen, Outerwear, Dresses, Cashmere",
+        "trending_collection": "automated-collection",
+        "color_scheme": ""
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

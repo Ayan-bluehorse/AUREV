@@ -1,0 +1,64 @@
+<section class="section-spacing color-scheme-1 color-section">
+  <div class="page-width">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem; padding-bottom:1.25rem; border-bottom:1px solid var(--color-border);">
+      <h1 class="h2" style="margin:0;">Account</h1>
+      <a href="{{ routes.account_logout_url }}" class="link-underline">Log out</a>
+    </div>
+
+    <div class="grid grid--1-col grid--2-col-desktop" style="gap:2.5rem; align-items:start;">
+      <div>
+        <h2 class="h3" style="margin-top:0;">Order history</h2>
+        {%- paginate customer.orders by 20 -%}
+          {%- if customer.orders.size > 0 -%}
+            <div style="display:grid; gap:1rem;">
+              {%- for order in customer.orders -%}
+                <div style="border:1px solid var(--color-border); padding:1.15rem; background:var(--color-background); display:grid; gap:0.85rem;">
+                  <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                    {%- for line_item in order.line_items limit: 4 -%}
+                      <div style="width:64px; height:84px; overflow:hidden; background:var(--color-secondary-background); flex-shrink:0;">
+                        {%- if line_item.image -%}
+                          {{ line_item.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: line_item.title, style: 'width:100%; height:100%; object-fit:cover; object-position:top center; display:block;' }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag }}
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+                    <div>
+                      <div style="font-weight:600; font-size:0.95rem;">
+                        {{ order.name }} &middot; {{ order.fulfillment_status_label }}
+                      </div>
+                      <div class="text-muted" style="font-size:0.8125rem; margin-top:0.2rem;">
+                        {{ order.created_at | time_tag: format: 'date' }} &middot; {{ order.financial_status_label }} &middot; {{ order.total_net_amount | money_with_currency }}
+                      </div>
+                    </div>
+                    <a href="{{ order.customer_url }}" class="button button--secondary button--sm">View order</a>
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- else -%}
+            <p class="text-muted">You haven't placed any orders yet.</p>
+          {%- endif -%}
+          {{ paginate | default_pagination }}
+        {%- endpaginate -%}
+      </div>
+
+      <div style="border:1px solid var(--color-border); padding:1.5rem; background:var(--color-secondary-background);">
+        <h2 class="h3" style="margin-top:0;">Account details</h2>
+        <div>{{ customer.default_address | format_address }}</div>
+        <a href="{{ routes.account_addresses_url }}" class="link-underline" style="display:inline-block; margin-top:1rem;">
+          View addresses ({{ customer.addresses_count }})
+        </a>
+      </div>
+    </div>
+
+    {%- if settings.enable_wishlist -%}
+      <div style="margin-top:3rem; padding-top:2rem; border-top:1px solid var(--color-border);">
+        <h2 class="h3" style="margin-bottom:1.25rem;">Saved Wishlist (<span data-wishlist-count>0</span>)</h2>
+        <div id="AccountWishlistGrid" class="grid grid--2-col grid--4-col-desktop" style="gap:1.5rem;"></div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>

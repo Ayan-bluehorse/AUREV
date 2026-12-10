@@ -1,0 +1,80 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2rem; gap:1rem; flex-wrap:wrap;">
+      {%- if section.settings.heading != blank -%}<h2 class="h2" style="margin:0;">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.show_view_all and section.settings.blog != blank -%}<a href="{{ section.settings.blog.url }}" class="link-underline">View all</a>{%- endif -%}
+    </div>
+
+    <div class="aurev-blog-grid aurev-blog-grid--{{ section.settings.columns_desktop | default: '3' }}-col">
+      {%- for article in section.settings.blog.articles limit: section.settings.post_limit -%}
+        {% render 'article-card',
+          article: article,
+          blog: section.settings.blog,
+          image_ratio: section.settings.image_ratio,
+          show_tag_badge: section.settings.show_tag_badge,
+          show_brand_watermark: section.settings.show_brand_watermark,
+          show_date: section.settings.show_date,
+          show_reading_time: section.settings.show_reading_time,
+          show_excerpt: section.settings.show_excerpt,
+          show_read_more: section.settings.show_read_more,
+          read_more_label: section.settings.read_more_label
+        %}
+      {%- else -%}
+        {%- for i in (1..3) -%}
+          <article class="aurev-article-card">
+            <div class="aurev-article-card__media" style="aspect-ratio: {{ section.settings.image_ratio | default: '1 / 1' }};">
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'aurev-article-card__placeholder' }}
+            </div>
+            <div class="aurev-article-card__body">
+              <h3 class="aurev-article-card__title">Editorial Journal {{ i }}</h3>
+              <p class="aurev-article-card__excerpt">Curated style notes, seasonal lookbooks, and modern wardrobe guides.</p>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured blog",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "The Journal", "label": "Heading" },
+    { "type": "blog", "id": "blog", "label": "Blog" },
+    { "type": "range", "id": "post_limit", "min": 2, "max": 8, "step": 1, "default": 3, "label": "Posts to show" },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "default": "3",
+      "options": [
+        { "value": "2", "label": "2 columns" },
+        { "value": "3", "label": "3 columns" },
+        { "value": "4", "label": "4 columns" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card image aspect ratio",
+      "default": "1 / 1",
+      "options": [
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_view_all", "default": true, "label": "Show 'View all' link" },
+    { "type": "checkbox", "id": "show_tag_badge", "default": true, "label": "Show category pill on image" },
+    { "type": "checkbox", "id": "show_brand_watermark", "default": true, "label": "Show store name on image" },
+    { "type": "checkbox", "id": "show_date", "default": true, "label": "Show publish date" },
+    { "type": "checkbox", "id": "show_reading_time", "default": true, "label": "Show reading time" },
+    { "type": "checkbox", "id": "show_excerpt", "default": true, "label": "Show article excerpt" },
+    { "type": "checkbox", "id": "show_read_more", "default": true, "label": "Show Read More button" },
+    { "type": "text", "id": "read_more_label", "default": "Read More", "label": "Button label" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Featured blog" }]
+}
+{% endschema %}

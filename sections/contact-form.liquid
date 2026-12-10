@@ -1,0 +1,37 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width" style="max-width:44rem;">
+    {%- if section.settings.heading != blank -%}<h2 class="h2" style="margin-bottom:1.5rem;">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    {%- form 'contact', id: 'ContactForm' -%}
+      {%- if form.posted_successfully? -%}
+        <p role="status" style="padding:1rem; border:1px solid var(--color-border); margin-bottom:1rem;">Thank you for contacting us. We will respond shortly.</p>
+      {%- endif -%}
+      {{ form.errors | default_errors }}
+      <div style="display:grid; gap:1rem;">
+        <div>
+          <label for="ContactName-{{ section.id }}" style="display:block; font-size:0.8125rem; margin-bottom:0.35rem;">{{ 'blog.comment_form_name' | t }}</label>
+          <input id="ContactName-{{ section.id }}" class="field__input" type="text" name="contact[name]" value="{{ form.name }}" required>
+        </div>
+        <div>
+          <label for="ContactEmail-{{ section.id }}" style="display:block; font-size:0.8125rem; margin-bottom:0.35rem;">{{ 'blog.comment_form_email' | t }}</label>
+          <input id="ContactEmail-{{ section.id }}" class="field__input" type="email" name="contact[email]" value="{{ form.email }}" required>
+        </div>
+        <div>
+          <label for="ContactBody-{{ section.id }}" style="display:block; font-size:0.8125rem; margin-bottom:0.35rem;">Message</label>
+          <textarea id="ContactBody-{{ section.id }}" class="field__input" rows="5" name="contact[body]" required>{{ form.body }}</textarea>
+        </div>
+        <button type="submit" class="button">{{ 'blog.comment_form_submit' | t }}</button>
+      </div>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Contact Client Services", "label": "Heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Contact form" }]
+}
+{% endschema %}

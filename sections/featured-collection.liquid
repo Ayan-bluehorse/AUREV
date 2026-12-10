@@ -1,0 +1,85 @@
+<section class="color-{{ section.settings.color_scheme }} color-section" style="padding-top:{{ section.settings.padding_top }}px; padding-bottom:{{ section.settings.padding_bottom }}px;">
+  <div class="page-width">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2rem;">
+      {%- if section.settings.title != blank -%}
+        <h2 class="h2" style="margin:0;">{{ section.settings.title | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.show_view_all and section.settings.collection != blank -%}
+        <a href="{{ section.settings.collection.url }}" class="link-underline">{{ 'cart.continue_shopping' | t }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.layout_style == 'carousel' -%}
+      <div class="carousel-wrap" data-carousel>
+        <div class="carousel-track" style="--carousel-cols: {{ section.settings.columns_desktop }};">
+          {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+            {% render 'product-card', card_product: product %}
+          {%- else -%}
+            {%- for i in (1..4) -%}
+              <div class="product-card">
+                <div class="product-card__media">{{ 'product-' | append: i | placeholder_svg_tag }}</div>
+                <h3 class="product-card__title">Aurev Piece {{ i }}</h3>
+                <div class="price">$180.00</div>
+              </div>
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+        <div class="carousel-controls">
+          <button type="button" class="icon-btn" data-carousel-prev aria-label="Previous">{% render 'icon', icon: 'chevron-left', size: 18 %}</button>
+          <button type="button" class="icon-btn" data-carousel-next aria-label="Next">{% render 'icon', icon: 'chevron-right', size: 18 %}</button>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="grid grid--{{ section.settings.columns_mobile }}-col grid--{{ section.settings.columns_desktop }}-col-desktop">
+        {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+          {% render 'product-card', card_product: product %}
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            <div class="product-card">
+              <div class="product-card__media">{{ 'product-' | append: i | placeholder_svg_tag }}</div>
+              <h3 class="product-card__title">Aurev Piece {{ i }}</h3>
+              <div class="price">$180.00</div>
+            </div>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "settings": [
+    { "type": "text", "id": "title", "default": "New Arrivals", "label": "Heading" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "Layout style",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "carousel", "label": "Horizontal carousel" }
+      ],
+      "default": "grid"
+    },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 12, "step": 2, "default": 4, "label": "Products to show" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4, "label": "Desktop columns" },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "2"
+    },
+    { "type": "checkbox", "id": "show_view_all", "default": true, "label": "Show view all link" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 96, "step": 8, "default": 48, "unit": "px", "label": "Top padding" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 96, "step": 8, "default": 48, "unit": "px", "label": "Bottom padding" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Featured collection" }]
+}
+{% endschema %}

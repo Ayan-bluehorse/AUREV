@@ -1,0 +1,174 @@
+{%- liquid
+  assign should_render = true
+  if settings.newsletter_popup_homepage_only and request.page_type != 'index'
+    assign should_render = false
+  endif
+  if request.design_mode and settings.newsletter_popup_preview_in_editor
+    assign should_render = true
+  endif
+
+  assign design = settings.newsletter_popup_design | default: 'split-left'
+  assign delay_ms = settings.newsletter_popup_delay | default: 4 | times: 1000
+  assign freq_days = settings.newsletter_popup_frequency | default: '7'
+  assign popup_bg = settings.newsletter_popup_bg | default: '#ffffff'
+  assign popup_text = settings.newsletter_popup_text | default: '#1a1918'
+  assign btn_bg = settings.newsletter_popup_btn_bg | default: '#3a3a3a'
+  assign btn_text = settings.newsletter_popup_btn_text | default: '#ffffff'
+  assign radius = settings.newsletter_popup_radius | default: 6
+  assign nl_alt = settings.newsletter_popup_heading | default: 'Newsletter'
+-%}
+
+{%- if should_render -%}
+  <div
+    id="AurevNewsletterPopup"
+    class="aurev-nl-popup aurev-nl-popup--{{ design }}"
+    role="dialog"
+    aria-modal="{% if design == 'bottom-corner' %}false{% else %}true{% endif %}"
+    aria-labelledby="AurevNewsletterHeading"
+    data-nl-popup
+    data-delay="{{ delay_ms }}"
+    data-frequency="{{ freq_days }}"
+    data-editor-preview="{% if request.design_mode and settings.newsletter_popup_preview_in_editor %}true{% else %}false{% endif %}"
+    style="--nl-bg: {{ popup_bg }}; --nl-text: {{ popup_text }}; --nl-btn-bg: {{ btn_bg }}; --nl-btn-text: {{ btn_text }}; --nl-radius: {{ radius }}px;"
+    hidden
+  >
+    {%- if design != 'bottom-corner' -%}
+      <div class="aurev-nl-popup__backdrop" data-nl-close></div>
+    {%- endif -%}
+
+    <div class="aurev-nl-popup__dialog">
+      <button type="button" class="aurev-nl-popup__close" data-nl-close aria-label="Close newsletter popup">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      {%- if design == 'split-left' or design == 'split-right' or design == 'centered-card' or design == 'background-overlay' -%}
+        <div class="aurev-nl-popup__media">
+          {%- if settings.newsletter_popup_image != blank -%}
+            {% render 'responsive-image',
+              image: settings.newsletter_popup_image,
+              loading: 'lazy',
+              sizes: '(min-width: 750px) 460px, 92vw',
+              alt: nl_alt
+            %}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'aurev-nl-popup__placeholder' }}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="aurev-nl-popup__content">
+        {%- if settings.newsletter_popup_eyebrow != blank -%}
+          <p class="aurev-nl-popup__eyebrow">{{ settings.newsletter_popup_eyebrow | escape }}</p>
+        {%- endif -%}
+
+        {%- if settings.newsletter_popup_heading != blank -%}
+          <h2 id="AurevNewsletterHeading" class="aurev-nl-popup__heading">
+            {{ settings.newsletter_popup_heading | escape }}
+          </h2>
+        {%- endif -%}
+
+        {%- if settings.newsletter_popup_subtext != blank -%}
+          <p class="aurev-nl-popup__subtext">{{ settings.newsletter_popup_subtext | escape }}</p>
+        {%- endif -%}
+
+        {%- form 'customer', id: 'NewsletterPopupForm', class: 'aurev-nl-popup__form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+
+          {%- if form.posted_successfully? -%}
+            <div class="aurev-nl-popup__status is-success" data-nl-posted="true" role="status">
+              {{ settings.newsletter_popup_success_message | default: 'Thank you for subscribing!' | escape }}
+            </div>
+          {%- else -%}
+            {%- if form.errors -%}
+              <div class="aurev-nl-popup__status is-error" data-nl-posted="true" role="alert">
+                {{ form.errors | default_errors }}
+              </div>
+            {%- endif -%}
+
+            <div class="aurev-nl-popup__field-group">
+              <label class="visually-hidden" for="NewsletterPopupEmail">
+                {{ settings.newsletter_popup_placeholder | default: 'Enter your Email' | escape }}
+              </label>
+              <input
+                id="NewsletterPopupEmail"
+                type="email"
+                name="contact[email]"
+                class="aurev-nl-popup__input"
+                value="{{ form.email | escape }}"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="off"
+                placeholder="{{ settings.newsletter_popup_placeholder | default: 'Enter your Email' | escape }}"
+                required
+              >
+              <button type="submit" class="aurev-nl-popup__submit" name="commit">
+                {{ settings.newsletter_popup_button_label | default: 'SUBSCRIBE' | escape }}
+              </button>
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+
+        {%- if settings.newsletter_popup_dismiss_label != blank -%}
+          <button type="button" class="aurev-nl-popup__dismiss" data-nl-close>
+            {{ settings.newsletter_popup_dismiss_label | escape }}
+          </button>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const popup = document.querySelector('[data-nl-popup]');
+      if (!popup) return;
+
+      const storageKey = 'aurev_newsletter_dismissed_at';
+      const delayMs = Number(popup.dataset.delay || 4000);
+      const freqDays = Number(popup.dataset.frequency || 7);
+      const editorPreview = popup.dataset.editorPreview === 'true';
+      const hasPostedState = Boolean(popup.querySelector('[data-nl-posted="true"]'));
+
+      const openPopup = () => {
+        popup.hidden = false;
+        requestAnimationFrame(() => popup.classList.add('is-open'));
+      };
+
+      const closePopup = () => {
+        popup.classList.remove('is-open');
+        try {
+          if (freqDays > 0) localStorage.setItem(storageKey, String(Date.now()));
+        } catch (e) {}
+        setTimeout(() => {
+          popup.hidden = true;
+        }, 260);
+      };
+
+      popup.querySelectorAll('[data-nl-close]').forEach((btn) => {
+        btn.addEventListener('click', closePopup);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !popup.hidden) closePopup();
+      });
+
+      if (editorPreview || hasPostedState) {
+        openPopup();
+        return;
+      }
+
+      if (freqDays > 0) {
+        try {
+          const lastDismissed = Number(localStorage.getItem(storageKey) || 0);
+          if (lastDismissed && Date.now() - lastDismissed < freqDays * 86400000) {
+            return;
+          }
+        } catch (e) {}
+      }
+
+      setTimeout(openPopup, delayMs);
+    })();
+  </script>
+{%- endif -%}

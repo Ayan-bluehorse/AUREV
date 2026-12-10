@@ -1,0 +1,31 @@
+<div id="WishlistDrawer" class="drawer drawer--right" role="dialog" aria-modal="true" aria-label="Wishlist" hidden>
+  <div class="drawer__panel">
+    <div class="drawer__header">
+      <h2 class="h3" style="margin:0;">Wishlist (<span data-wishlist-count>0</span>)</h2>
+      <button type="button" class="icon-btn" data-close-target="WishlistDrawer" aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 20 %}
+      </button>
+    </div>
+    <div id="WishlistDrawerBody" style="flex:1; overflow-y:auto; padding-top:1.25rem; display:grid; gap:1rem; align-content:start;">
+      <p class="text-muted">Your wishlist is empty.</p>
+    </div>
+  </div>
+</div>
+
+<div id="WishlistLoginModal" class="drawer drawer--modal" role="dialog" aria-modal="true" aria-label="Sign in for wishlist" hidden>
+  <div class="drawer__panel" style="max-width:26rem; height:auto; margin:auto;">
+    <div class="drawer__header">
+      <h2 class="h3" style="margin:0;">Save to Wishlist</h2>
+      <button type="button" class="icon-btn" data-close-target="WishlistLoginModal" aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 20 %}
+      </button>
+    </div>
+    <div style="padding-top:1rem; display:grid; gap:1rem;">
+      <p class="text-muted" style="margin:0; font-size:0.9375rem;">
+        Please sign in to your account to save and manage your wishlist items.
+      </p>
+      <a href="{{ routes.account_login_url }}" class="button button--full">Sign in</a>
+      <a href="{{ routes.account_register_url }}" class="button button--secondary button--full">Create account</a>
+    </div>
+  </div>
+</div>

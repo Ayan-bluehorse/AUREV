@@ -1,0 +1,48 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-product-recommendations data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}">
+  <div class="page-width">
+    {%- if recommendations.performed -%}
+      {%- if recommendations.products_count > 0 -%}
+        <h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>
+        <div class="grid grid--2-col grid--{{ section.settings.columns_desktop }}-col-desktop">
+          {%- for recommendation in recommendations.products -%}
+            {% render 'product-card', card_product: recommendation %}
+          {%- endfor -%}
+        </div>
+      {%- elsif collections.all.products_count > 0 -%}
+        <h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>
+        <div class="grid grid--2-col grid--{{ section.settings.columns_desktop }}-col-desktop">
+          {%- assign shown = 0 -%}
+          {%- for fallback in collections.all.products -%}
+            {%- if fallback.id != product.id and shown < section.settings.products_to_show -%}
+              {% render 'product-card', card_product: fallback %}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>
+      <div class="grid grid--2-col grid--{{ section.settings.columns_desktop }}-col-desktop" aria-hidden="true">
+        {%- for i in (1..section.settings.products_to_show) -%}
+          <div class="skeleton-card">
+            <div class="skeleton skeleton-card__media"></div>
+            <div class="skeleton skeleton-card__line"></div>
+            <div class="skeleton skeleton-card__line skeleton-card__line--short"></div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "You May Also Like", "label": "Heading" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 8, "step": 2, "default": 4, "label": "Products to show" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4, "label": "Desktop columns" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,87 @@
+{%- liquid
+  assign ratio_setting = section.settings.image_ratio | default: '4 / 5'
+  assign img_pos = section.settings.image_position | default: 'top'
+-%}
+<section class="full-width section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}<h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    <div class="grid grid--1-col grid--3-col-desktop">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign tile_ratio = ratio_setting
+          if ratio_setting == 'adapt'
+            if block.settings.image != blank
+              assign tile_ratio = block.settings.image.aspect_ratio
+            else
+              assign tile_ratio = '4 / 5'
+            endif
+          endif
+        -%}
+        <a
+          href="{{ block.settings.link | default: routes.all_products_collection_url }}"
+          {{ block.shopify_attributes }}
+          class="bento-tile"
+          style="--card-image-position: {{ img_pos }} center; aspect-ratio: {{ tile_ratio }};"
+          data-animate
+        >
+          {% render 'responsive-image', image: block.settings.image, class: 'hero-editorial__media bento-tile__media', loading: 'lazy', sizes: '(min-width: 750px) 33vw, 100vw', alt: block.settings.title, placeholder: 'collection-1' %}
+          <div class="hero-editorial__overlay" aria-hidden="true"></div>
+          <div style="position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; justify-content:flex-end; padding:1.5rem; color:#FAF8F5;">
+            {%- if block.settings.title != blank -%}<h3 class="h3" style="margin:0;">{{ block.settings.title | escape }}</h3>{%- endif -%}
+            {%- if block.settings.subtitle != blank -%}<span style="font-size:0.8125rem; opacity:0.85;">{{ block.settings.subtitle | escape }}</span>{%- endif -%}
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bento promotional grid",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Seasonal Highlights", "label": "Heading" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "4 / 5", "label": "Fashion (4:5)" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "16 / 9", "label": "Landscape (16:9)" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image focal position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "top"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Promotional tile",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "default": "Outerwear", "label": "Title" },
+        { "type": "text", "id": "subtitle", "default": "Explore the edit", "label": "Subtitle" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Bento promotional grid", "blocks": [{ "type": "tile" }, { "type": "tile" }, { "type": "tile" }] }
+  ]
+}
+{% endschema %}

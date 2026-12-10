@@ -1,0 +1,51 @@
+<section class="full-width hero-editorial color-{{ section.settings.color_scheme }} color-section">
+  {%- assign hero_alt = section.settings.image.alt | default: section.settings.heading -%}
+  {% render 'responsive-image',
+    image: section.settings.image,
+    class: 'hero-editorial__media',
+    loading: 'eager',
+    fetchpriority: 'high',
+    sizes: '100vw',
+    max_width: 2400,
+    widths: '750, 1100, 1500, 2000, 2400',
+    alt: hero_alt,
+    placeholder: 'lifestyle-1'
+  %}
+
+  <div class="hero-editorial__overlay" aria-hidden="true"></div>
+
+  <div class="page-width" style="width:100%;">
+    <div class="hero-editorial__content">
+      {%- if section.settings.heading != blank -%}
+        <h1 class="h1" style="margin-bottom:1rem;">{{ section.settings.heading | escape }}</h1>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p style="margin-bottom:1.75rem; opacity:0.9;">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        {%- assign hero_btn_url = section.settings.button_link | default: routes.all_products_collection_url -%}
+        {% render 'button',
+          label: section.settings.button_label,
+          url: hero_btn_url
+        %}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Editorial hero",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "heading", "default": "Aurev Autumn / Winter", "label": "Heading" },
+    { "type": "text", "id": "subheading", "default": "Tailored silhouettes crafted in natural fibers.", "label": "Subheading" },
+    { "type": "text", "id": "button_label", "default": "Shop Collection", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" }
+  ],
+  "presets": [
+    { "name": "Editorial hero" }
+  ]
+}
+{% endschema %}

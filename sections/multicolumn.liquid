@@ -1,0 +1,140 @@
+{%- liquid
+  assign cols_desktop = section.settings.columns_desktop | default: 3
+  assign cols_mobile = section.settings.columns_mobile | default: '1'
+  assign ratio = section.settings.image_ratio | default: '4 / 3'
+  assign img_pos = section.settings.image_position | default: 'top'
+-%}
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    {%- if section.settings.title != blank -%}
+      <div style="margin-bottom:2rem; text-align:{{ section.settings.text_alignment }};">
+        <h2 class="h2" style="margin:0;">{{ section.settings.title | escape }}</h2>
+      </div>
+    {%- endif -%}
+
+    <div class="grid grid--{{ cols_mobile }}-col grid--{{ cols_desktop }}-col-desktop" style="gap:2rem;">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign card_ratio = ratio
+          if ratio == 'adapt'
+            if block.settings.image != blank
+              assign card_ratio = block.settings.image.aspect_ratio
+            else
+              assign card_ratio = '4 / 3'
+            endif
+          endif
+        -%}
+        <div class="multicolumn-card" {{ block.shopify_attributes }} style="text-align:{{ section.settings.text_alignment }};" data-animate>
+          {%- if block.settings.image != blank -%}
+            <div class="multicolumn-card__media" style="aspect-ratio:{{ card_ratio }}; margin-bottom:1.1rem; overflow:hidden; border-radius:var(--card-radius, 0px); --card-image-position:{{ img_pos }} center;">
+              {%- assign img_alt = block.settings.title | default: 'Column image' -%}
+              {% render 'responsive-image', image: block.settings.image, loading: 'lazy', sizes: '(min-width: 750px) 33vw, 100vw', alt: img_alt %}
+            </div>
+          {%- endif -%}
+
+          {%- if block.settings.title != blank -%}
+            <h3 class="h3" style="margin:0 0 0.5rem;">{{ block.settings.title | escape }}</h3>
+          {%- endif -%}
+
+          {%- if block.settings.text != blank -%}
+            <div class="rte text-muted" style="font-size:0.9375rem; line-height:1.6;">{{ block.settings.text }}</div>
+          {%- endif -%}
+
+          {%- if block.settings.link_label != blank -%}
+            <div style="margin-top:0.85rem;">
+              <a href="{{ block.settings.link | default: routes.all_products_collection_url }}" class="link-underline" style="font-size:0.875rem;">
+                {{ block.settings.link_label | escape }} &rarr;
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.button_label != blank -%}
+      <div style="margin-top:2.5rem; text-align:center;">
+        {%- assign mc_btn_url = section.settings.button_link | default: routes.all_products_collection_url -%}
+        {% render 'button', label: section.settings.button_label, url: mc_btn_url, style: settings.button_style %}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Multicolumn",
+  "settings": [
+    { "type": "text", "id": "title", "default": "Our Craft & Pillars", "label": "Heading" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image focal position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "top"
+    },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 4, "step": 1, "default": 3, "label": "Desktop columns" },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "default": "Natural Fibers", "label": "Heading" },
+        { "type": "richtext", "id": "text", "default": "<p>Pair text with an image to highlight craftsmanship, materials, or store policies.</p>", "label": "Description" },
+        { "type": "text", "id": "link_label", "label": "Link label" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Multicolumn",
+      "blocks": [
+        { "type": "column", "settings": { "title": "Natural Fibers" } },
+        { "type": "column", "settings": { "title": "Artisan Tailoring" } },
+        { "type": "column", "settings": { "title": "Conscious Care" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

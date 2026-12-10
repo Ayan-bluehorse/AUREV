@@ -1,0 +1,221 @@
+{%- liquid
+  assign drawer_pos = settings.cart_drawer_style | default: 'right'
+  assign drawer_anim = settings.cart_drawer_animation | default: 'slide'
+  assign anim_speed = settings.cart_animation_speed | default: 300
+-%}
+<cart-drawer
+  class="drawer {% if drawer_pos == 'left' %}drawer--left{% elsif drawer_pos == 'bottom' %}drawer--bottom{% elsif drawer_pos == 'fullscreen' %}drawer--fullscreen{% endif %}"
+  data-cart-animation="{{ drawer_anim }}"
+  style="--cart-anim-speed: {{ anim_speed }}ms;"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'cart.title' | t }}"
+  hidden
+>
+  <div class="drawer__panel">
+    <div class="drawer__header">
+      <h2 class="h3" style="margin:0; font-variant-numeric:tabular-nums;">{{ 'cart.title' | t }} (<span data-drawer-count>{{ cart.item_count }}</span>)</h2>
+      <button type="button" class="icon-btn" data-close-drawer aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 20 %}
+      </button>
+    </div>
+
+    {%- if settings.show_cart_added_banner -%}
+      <div id="CartAddedBanner" hidden style="margin-top:0.75rem; padding:0.65rem 0.85rem; border:1px solid var(--color-border); background:var(--color-secondary-background); font-size:0.8125rem; display:flex; align-items:center; gap:0.5rem;">
+        {% render 'icon', icon: 'check', size: 15 %}
+        <span>Added to your bag</span>
+      </div>
+    {%- endif -%}
+
+    <div id="CartDrawerBody" data-cart-count="{{ cart.item_count }}" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding-top:1rem;">
+      {%- if cart == empty -%}
+        <div style="display:grid; gap:1.25rem; margin:auto 0; text-align:center;">
+          <p style="margin:0;">{{ 'cart.empty' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button button--full">{{ 'cart.continue_shopping' | t }}</a>
+        </div>
+      {%- else -%}
+        <div>
+          {%- if settings.show_free_shipping_bar and settings.free_shipping_threshold > 0 -%}
+            {%- assign threshold_cents = settings.free_shipping_threshold | times: 100 -%}
+            {%- assign remaining = threshold_cents | minus: cart.total_price -%}
+            {%- assign progress_pct = cart.total_price | times: 100 | divided_by: threshold_cents -%}
+            {%- if progress_pct > 100 -%}{%- assign progress_pct = 100 -%}{%- endif -%}
+            <div style="padding:0.75rem; margin-bottom:1rem; border:1px solid var(--color-border); font-size:0.8125rem; display:grid; gap:0.45rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                {% render 'icon', icon: 'truck', size: 16 %}
+                {%- if remaining > 0 -%}
+                  <span>Add {{ remaining | money }} more for complimentary shipping</span>
+                {%- else -%}
+                  <span>You have unlocked complimentary shipping</span>
+                {%- endif -%}
+              </div>
+              <div style="height:3px; background:var(--color-border); overflow:hidden;">
+                <div style="height:100%; width:{{ progress_pct }}%; background:var(--color-foreground); transition:width 0.35s ease;"></div>
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div style="display:grid; gap:1rem;">
+            {%- for item in cart.items -%}
+              <div style="display:grid; grid-template-columns:4.5rem 1fr; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--color-border);">
+                {%- if item.image -%}
+                  <img src="{{ item.image | image_url: width: 180 }}" alt="{{ item.image.alt | default: item.title | escape }}" width="72" height="96" loading="lazy" style="width:72px; height:96px; object-fit:cover; object-position:top center; border:1px solid var(--color-border); background:var(--color-secondary-background);">
+                {%- endif -%}
+                <div>
+                  <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+                    <a href="{{ item.url }}" style="text-decoration:none; font-weight:500;">{{ item.product.title | escape }}</a>
+                    <button type="button" class="icon-btn" data-cart-change data-line="{{ forloop.index }}" data-quantity="0" aria-label="{{ 'cart.remove' | t }}" style="min-width:30px; min-height:30px;">
+                      {% render 'icon', icon: 'trash', size: 15 %}
+                    </button>
+                  </div>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <div class="text-muted" style="font-size:0.8125rem;">{{ item.variant.title }}</div>
+                  {%- endunless -%}
+                  {%- if item.selling_plan_allocation -%}
+                    <div class="text-muted" style="font-size:0.75rem;">{{ item.selling_plan_allocation.selling_plan.name }}</div>
+                  {%- endif -%}
+                  {%- assign compare_line_price = item.variant.compare_at_price | times: item.quantity -%}
+                  <div class="price" style="font-size:0.875rem; margin-top:0.25rem; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                    {%- if item.original_line_price > item.final_line_price -%}
+                      <span style="color:var(--color-sale);">{{ item.final_line_price | money }}</span>
+                      <s class="text-muted" style="font-size:0.85em;">{{ item.original_line_price | money }}</s>
+                    {%- elsif item.variant.compare_at_price > item.variant.price -%}
+                      <span style="color:var(--color-sale);">{{ item.final_line_price | money }}</span>
+                      <s class="text-muted" style="font-size:0.85em;">{{ compare_line_price | money }}</s>
+                    {%- else -%}
+                      <span>{{ item.final_line_price | money }}</span>
+                    {%- endif -%}
+                  </div>
+                  {%- if item.unit_price_measurement -%}
+                    <div class="text-muted" style="font-size:0.75rem;">
+                      {{ item.unit_price | money }} / {% if item.unit_price_measurement.reference_value != 1 %}{{ item.unit_price_measurement.reference_value }}{% endif %}{{ item.unit_price_measurement.reference_unit }}
+                    </div>
+                  {%- endif -%}
+                  {%- if item.line_level_discount_allocations.size > 0 -%}
+                    <ul style="list-style:none; padding:0; margin:0.25rem 0 0; font-size:0.75rem; opacity:0.8;">
+                      {%- for discount in item.line_level_discount_allocations -%}
+                        <li>{{ discount.discount_application.title }} (-{{ discount.amount | money }})</li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                  <div class="quantity-selector" style="margin-top:0.5rem;">
+                    <button type="button" data-cart-change data-line="{{ forloop.index }}" data-quantity="{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">
+                      {% render 'icon', icon: 'minus', size: 12 %}
+                    </button>
+                    <span style="padding:0 0.65rem; font-size:0.8125rem;">{{ item.quantity }}</span>
+                    <button type="button" data-cart-change data-line="{{ forloop.index }}" data-quantity="{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">
+                      {% render 'icon', icon: 'plus', size: 12 %}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          {%- if settings.show_cart_note or settings.show_gift_message -%}
+            <div style="display:grid; gap:0.75rem; margin-top:1rem;">
+              {%- if settings.show_cart_note -%}
+                <details>
+                  <summary style="cursor:pointer; font-size:0.8125rem; list-style:none; display:flex; justify-content:space-between; align-items:center;">
+                    <span>{{ 'cart.note' | t }}</span>
+                    {% render 'icon', icon: 'plus', size: 13 %}
+                  </summary>
+                  <textarea id="CartDrawerNote" data-cart-note class="field__input" rows="2" style="margin-top:0.5rem;" placeholder="{{ 'cart.note' | t }}">{{ cart.note }}</textarea>
+                </details>
+              {%- endif -%}
+
+              {%- if settings.show_gift_message -%}
+                <details>
+                  <summary style="cursor:pointer; font-size:0.8125rem; list-style:none; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="display:inline-flex; align-items:center; gap:0.35rem;">{% render 'icon', icon: 'gift', size: 14 %} Gift message</span>
+                    {% render 'icon', icon: 'plus', size: 13 %}
+                  </summary>
+                  <textarea id="CartDrawerGift" data-cart-gift class="field__input" rows="2" style="margin-top:0.5rem;" placeholder="Add a complimentary gift message...">{{ cart.attributes['Gift Message'] }}</textarea>
+                </details>
+              {%- endif -%}
+
+              {%- if settings.show_discount_code -%}
+                <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
+                  <label class="visually-hidden" for="CartDrawerDiscount">Discount code</label>
+                  <input id="CartDrawerDiscount" data-cart-discount-input type="text" class="field__input" placeholder="Discount / coupon code">
+                  <button type="button" data-cart-discount-apply class="button button--secondary button--sm">Apply</button>
+                </div>
+                <p data-cart-discount-status hidden style="margin:0; font-size:0.75rem;"></p>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if settings.show_cart_upsell -%}
+            {%- assign upsell_source = settings.cart_upsell_collection.products -%}
+            {%- if upsell_source == blank or upsell_source.size == 0 -%}
+              {%- assign upsell_source = collections.all.products -%}
+            {%- endif -%}
+            {%- assign cart_product_ids = cart.items | map: 'product_id' -%}
+            {%- assign upsell_shown = 0 -%}
+            {%- capture upsell_items -%}
+              {%- for up in upsell_source -%}
+                {%- unless cart_product_ids contains up.id -%}
+                  {%- if up.available and upsell_shown < 3 -%}
+                    {%- assign upsell_shown = upsell_shown | plus: 1 -%}
+                    {%- assign up_var = up.selected_or_first_available_variant -%}
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; font-size:0.8125rem;">
+                      <a href="{{ up.url }}" style="display:flex; align-items:center; gap:0.65rem; text-decoration:none; min-width:0;">
+                        {%- if up.featured_media -%}
+                          <img src="{{ up.featured_media | image_url: width: 120 }}" alt="{{ up.title | escape }}" width="44" height="58" loading="lazy" style="width:44px; height:58px; object-fit:cover; object-position:top center; border:1px solid var(--color-border); flex-shrink:0;">
+                        {%- endif -%}
+                        <div style="min-width:0;">
+                          <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ up.title | escape }}</div>
+                          <div class="text-muted price">{{ up_var.price | money }}</div>
+                        </div>
+                      </a>
+                      <product-form style="flex-shrink:0;">
+                        {%- form 'product', up -%}
+                          <input type="hidden" name="id" value="{{ up_var.id }}">
+                          <button type="submit" class="button button--sm button--secondary">+ Add</button>
+                        {%- endform -%}
+                      </product-form>
+                    </div>
+                  {%- endif -%}
+                {%- endunless -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- if upsell_shown > 0 -%}
+              <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--color-border);">
+                <div class="aurev-eyebrow" style="margin-bottom:0.75rem;">Complete Your Look</div>
+                <div style="display:grid; gap:0.75rem;">
+                  {{ upsell_items }}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+
+        <div style="padding-top:1.25rem; border-top:1px solid var(--color-border); display:grid; gap:0.75rem;">
+          {%- if cart.cart_level_discount_applications.size > 0 -%}
+            <ul style="list-style:none; padding:0; margin:0; font-size:0.8125rem; display:grid; gap:0.25rem;">
+              {%- for discount in cart.cart_level_discount_applications -%}
+                <li style="display:flex; justify-content:space-between; gap:0.5rem;">
+                  <span>{{ discount.title }}</span>
+                  <span>-{{ discount.total_allocated_amount | money }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+          <div style="display:flex; justify-content:space-between; font-weight:500;">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money_with_currency }}</span>
+          </div>
+          <a href="{{ routes.cart_url }}" class="button button--secondary button--full">{{ 'cart.view' | t: count: cart.item_count }}</a>
+          <form action="{{ routes.cart_url }}" method="post">
+            <button type="submit" name="checkout" class="button button--full">{{ 'cart.checkout' | t }}</button>
+          </form>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</cart-drawer>
+
+<div id="CartToast" class="cart-toast color-scheme-3 color-section" role="status" hidden>
+  <span>Added to your bag</span>
+  <a href="{{ routes.cart_url }}" style="text-decoration:underline;">View bag</a>
+</div>

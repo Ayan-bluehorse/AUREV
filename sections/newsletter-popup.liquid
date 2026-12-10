@@ -1,0 +1,78 @@
+<div
+  id="NewsletterPopup-{{ section.id }}"
+  class="drawer {% if section.settings.popup_style == 'bottom-corner' %}drawer--bottom{% endif %}"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ section.settings.heading | escape }}"
+  hidden
+  data-newsletter-popup
+  data-delay="{{ section.settings.delay | times: 1000 }}"
+>
+  <div class="drawer__panel color-{{ section.settings.color_scheme }} color-section" style="margin:auto; height:auto; max-width:{% if section.settings.popup_style == 'split' %}42rem{% else %}28rem{% endif %};">
+    <div class="drawer__header">
+      <span class="h3" style="margin:0;">{{ section.settings.heading | escape }}</span>
+      <button type="button" class="icon-btn" data-close-popup aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 20 %}
+      </button>
+    </div>
+
+    <div class="{% if section.settings.popup_style == 'split' %}grid grid--2-col-desktop{% endif %}" style="gap:1.5rem; padding-top:1.25rem; align-items:center;">
+      {%- if section.settings.popup_style == 'split' and section.settings.image != blank -%}
+        <div>
+          {% render 'responsive-image', image: section.settings.image, loading: 'lazy', sizes: '300px', alt: section.settings.heading %}
+        </div>
+      {%- endif -%}
+
+      <div style="display:grid; gap:1rem;">
+        {%- if section.settings.text != blank -%}<p class="text-muted" style="margin:0;">{{ section.settings.text | escape }}</p>{%- endif -%}
+        {%- form 'customer', id: 'PopupNewsletterForm' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div style="display:grid; gap:0.75rem;">
+            <label class="visually-hidden" for="PopupEmail-{{ section.id }}">{{ 'blog.comment_form_email' | t }}</label>
+            <input id="PopupEmail-{{ section.id }}" type="email" name="contact[email]" class="field__input" placeholder="{{ 'blog.comment_form_email' | t }}" required>
+            <button type="submit" class="button button--full">{{ section.settings.button_label | default: 'Subscribe' | escape }}</button>
+          </div>
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const popup = document.querySelector('[data-newsletter-popup]');
+    if (!popup || localStorage.getItem('aurev_popup_dismissed')) return;
+    setTimeout(() => { popup.hidden = false; requestAnimationFrame(() => popup.classList.add('is-open')); }, Number(popup.dataset.delay) || 5000);
+    popup.querySelector('[data-close-popup]')?.addEventListener('click', () => {
+      popup.classList.remove('is-open');
+      setTimeout(() => { popup.hidden = true; }, 280);
+      localStorage.setItem('aurev_popup_dismissed', '1');
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Newsletter popup",
+  "settings": [
+    {
+      "type": "select",
+      "id": "popup_style",
+      "label": "Popup style",
+      "options": [
+        { "value": "centered", "label": "Centered modal" },
+        { "value": "split", "label": "Split image & form" },
+        { "value": "bottom-corner", "label": "Bottom sheet" }
+      ],
+      "default": "centered"
+    },
+    { "type": "image_picker", "id": "image", "label": "Image (Split style)" },
+    { "type": "text", "id": "heading", "default": "Welcome to Aurev", "label": "Heading" },
+    { "type": "text", "id": "text", "default": "Subscribe for private previews and seasonal lookbooks.", "label": "Description" },
+    { "type": "text", "id": "button_label", "default": "Join the List", "label": "Button label" },
+    { "type": "range", "id": "delay", "min": 2, "max": 20, "step": 1, "default": 6, "unit": "s", "label": "Delay before showing" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Newsletter popup" }]
+}
+{% endschema %}

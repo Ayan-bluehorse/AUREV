@@ -1,0 +1,100 @@
+{%- liquid
+  assign display_mode = settings.badge_display_mode | default: 'both'
+  assign discount_format = settings.discount_badge_format | default: 'save'
+  assign allowed_tags_raw = settings.custom_badge_tags | default: 'hot, trending, new-arrivals, best-seller, limited-edition, featured, exclusive' | strip
+  assign allow_all_tags = false
+  if allowed_tags_raw == '*'
+    assign allow_all_tags = true
+  endif
+  assign allowed_list = allowed_tags_raw | downcase | split: ','
+
+  assign soldout_badge = ''
+  assign discount_badge = ''
+  assign tag_badge = ''
+
+  if product.available == false
+    assign soldout_badge = 'products.product.sold_out' | t
+  else
+    for tag in product.tags
+      assign tag_clean = tag | strip
+      assign tag_down = tag_clean | downcase
+      if tag_down contains 'badge:'
+        assign colon_parts = tag_clean | split: ':'
+        if colon_parts.size > 1
+          assign tag_badge = colon_parts[1] | strip
+          break
+        endif
+      elsif allow_all_tags and tag_clean != blank
+        assign tag_badge = tag_clean | replace: '-', ' ' | capitalize
+        break
+      else
+        for allowed in allowed_list
+          assign allowed_clean = allowed | strip
+          if allowed_clean != blank and tag_down == allowed_clean
+            assign tag_badge = tag_clean | replace: '-', ' ' | replace: '_', ' ' | split: ' '
+            assign formatted_words = ''
+            for w in tag_badge
+              assign cap_w = w | capitalize
+              if formatted_words == blank
+                assign formatted_words = cap_w
+              else
+                assign formatted_words = formatted_words | append: ' ' | append: cap_w
+              endif
+            endfor
+            assign tag_badge = formatted_words
+            break
+          endif
+        endfor
+        if tag_badge != blank
+          break
+        endif
+      endif
+    endfor
+
+    if product.compare_at_price > product.price
+      assign pct = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price
+      if discount_format == 'minus'
+        assign discount_badge = '-' | append: pct | append: '%'
+      else
+        assign discount_badge = 'Save ' | append: pct | append: '%'
+      endif
+    endif
+  endif
+
+  assign disc_bg = settings.discount_badge_bg | default: '#ff4d1c'
+  assign disc_txt = settings.discount_badge_text | default: '#ffffff'
+  assign tag_bg = settings.tag_badge_bg | default: '#e3ff73'
+  assign tag_txt = settings.tag_badge_text | default: '#1a1918'
+  assign sold_bg = settings.soldout_badge_bg | default: '#1a1918'
+  assign sold_txt = settings.soldout_badge_text | default: '#ffffff'
+-%}
+
+{%- if soldout_badge != blank or discount_badge != blank or tag_badge != blank -%}
+  <div
+    class="product-card__badges {{ class }}"
+    style="--badge-disc-bg: {{ disc_bg }}; --badge-disc-txt: {{ disc_txt }}; --badge-tag-bg: {{ tag_bg }}; --badge-tag-txt: {{ tag_txt }}; --badge-sold-bg: {{ sold_bg }}; --badge-sold-txt: {{ sold_txt }};"
+  >
+    {%- if soldout_badge != blank -%}
+      {% render 'badge', text: soldout_badge, class: 'product-card__badge--soldout' %}
+    {%- elsif display_mode == 'both' -%}
+      {%- if discount_badge != blank -%}
+        {% render 'badge', text: discount_badge, class: 'product-card__badge--discount' %}
+      {%- endif -%}
+      {%- if tag_badge != blank -%}
+        {% render 'badge', text: tag_badge, class: 'product-card__badge--tag' %}
+      {%- endif -%}
+    {%- elsif display_mode == 'single-discount-first' -%}
+      {%- if discount_badge != blank -%}
+        {% render 'badge', text: discount_badge, class: 'product-card__badge--discount' %}
+      {%- elsif tag_badge != blank -%}
+        {% render 'badge', text: tag_badge, class: 'product-card__badge--tag' %}
+      {%- endif -%}
+    {%- else -%}
+      {%- if tag_badge != blank -%}
+        {% render 'badge', text: tag_badge, class: 'product-card__badge--tag' %}
+      {%- elsif discount_badge != blank -%}
+        {% render 'badge', text: discount_badge, class: 'product-card__badge--discount' %}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}

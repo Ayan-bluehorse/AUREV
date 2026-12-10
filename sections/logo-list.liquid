@@ -1,0 +1,41 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width" style="text-align:center;">
+    {%- if section.settings.heading != blank -%}
+      <p class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:2rem;">{{ section.settings.heading | escape }}</p>
+    {%- endif -%}
+    <div class="grid grid--2-col grid--4-col-desktop" style="align-items:center;">
+      {%- for block in section.blocks -%}
+        <div {{ block.shopify_attributes }} style="display:flex; justify-content:center; opacity:0.8;">
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 240 | image_tag: loading: 'lazy', width: 120, alt: block.settings.name | escape }}
+          {%- else -%}
+            <span style="font-family:var(--font-heading--family); font-size:1.25rem;">{{ block.settings.name | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Logo list",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "As Featured In", "label": "Heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Logo image" },
+        { "type": "text", "id": "name", "default": "ATELIER PRESS", "label": "Fallback text" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Logo list", "blocks": [{ "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }] }
+  ]
+}
+{% endschema %}

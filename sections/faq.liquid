@@ -1,0 +1,39 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width" style="max-width:52rem;">
+    {%- if section.settings.heading != blank -%}<h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    <div>
+      {%- for block in section.blocks -%}
+        <details {{ block.shopify_attributes }} style="border-top:1px solid var(--color-border); padding:1.15rem 0;">
+          <summary style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; list-style:none; font-weight:500;">
+            <span>{{ block.settings.question | escape }}</span>
+            {% render 'icon', icon: 'plus', size: 16 %}
+          </summary>
+          <div class="text-muted" style="margin-top:0.75rem;">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Frequently Asked Questions", "label": "Heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "default": "What is your return policy?", "label": "Question" },
+        { "type": "richtext", "id": "answer", "default": "<p>We accept unworn returns with original tags within 30 days of delivery.</p>", "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "FAQ", "blocks": [{ "type": "faq" }, { "type": "faq" }, { "type": "faq" }] }
+  ]
+}
+{% endschema %}

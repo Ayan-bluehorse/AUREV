@@ -1,0 +1,37 @@
+<section class="full-width color-{{ section.settings.color_scheme }} color-section" style="padding:1.25rem 0; border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border); overflow:hidden;">
+  <div class="announcement-marquee">
+    <div class="announcement-marquee__track" style="animation-duration:{{ section.settings.speed }}s;">
+      {%- for half in (1..2) -%}
+        <div class="announcement-marquee__group" {% if half == 2 %}aria-hidden="true"{% endif %}>
+          {%- for i in (1..4) -%}
+            {%- for block in section.blocks -%}
+              <span class="announcement-marquee__item" {% if half == 1 and i == 1 %}{{ block.shopify_attributes }}{% endif %} style="font-family:var(--font-heading--family); font-size:clamp(1.1rem, 2vw, 1.75rem); white-space:nowrap;">
+                {{ block.settings.text | escape }} &middot;
+              </span>
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Scrolling marquee",
+  "settings": [
+    { "type": "range", "id": "speed", "min": 10, "max": 45, "step": 5, "default": 25, "unit": "s", "label": "Scroll speed" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Text item",
+      "settings": [{ "type": "text", "id": "text", "default": "Natural Fibers & Timeless Tailoring", "label": "Text" }]
+    }
+  ],
+  "presets": [
+    { "name": "Scrolling marquee", "blocks": [{ "type": "item" }, { "type": "item" }] }
+  ]
+}
+{% endschema %}

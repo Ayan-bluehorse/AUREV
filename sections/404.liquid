@@ -1,0 +1,60 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    <div class="aurev-404" style="max-width:40rem; margin:2rem auto 3.5rem; text-align:center; padding:3.5rem 1.5rem; border:1px solid var(--color-border); border-radius:var(--card-radius, 0px);">
+      <span class="aurev-eyebrow" style="margin-bottom:0.85rem;">Page Not Found</span>
+      <h1 style="font-family:var(--font-heading--family); font-size:clamp(4rem, 11vw, 7.5rem); line-height:0.95; letter-spacing:-0.03em; margin:0 0 1.25rem;">
+        {{ '404.title' | t }}
+      </h1>
+      <p class="text-muted" style="margin:0 auto 1.75rem; max-width:28rem;">
+        {{ '404.not_found' | t }}
+      </p>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" style="display:flex; gap:0.5rem; max-width:26rem; margin:0 auto 1.75rem;">
+        <label class="visually-hidden" for="NotFoundSearch">{{ 'search.title' | t }}</label>
+        <input id="NotFoundSearch" type="search" name="q" class="field__input" placeholder="{{ 'search.placeholder' | t }}">
+        <button type="submit" class="button">{{ 'search.submit' | t }}</button>
+      </form>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem;">
+        <a href="{{ routes.all_products_collection_url }}" class="button">
+          {{ '404.back_to_shopping' | t }}
+        </a>
+        <a href="{{ routes.root_url }}" class="button button--secondary">
+          Return Home
+        </a>
+      </div>
+    </div>
+
+    {%- if section.settings.show_recovery_products -%}
+      {%- assign rec_col = section.settings.recovery_collection | default: collections.all -%}
+      {%- if rec_col != blank and rec_col.products_count > 0 -%}
+        <div style="padding-top:2.5rem; border-top:1px solid var(--color-border);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin-bottom:1.75rem;">
+            <div>
+              <span class="aurev-eyebrow" style="margin-bottom:0.35rem;">Curated Recovery</span>
+              <h2 class="h2" style="margin:0;">{{ section.settings.recovery_heading | default: 'Trending Silhouettes' | escape }}</h2>
+            </div>
+            <a href="{{ rec_col.url }}" class="link-underline">View all</a>
+          </div>
+          <div class="grid grid--2-col grid--4-col-desktop">
+            {%- for prod in rec_col.products limit: 4 -%}
+              {% render 'product-card', card_product: prod %}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:general.404",
+  "settings": [
+    { "type": "checkbox", "id": "show_recovery_products", "default": true, "label": "Show trending silhouettes strip" },
+    { "type": "text", "id": "recovery_heading", "default": "Trending Silhouettes", "label": "Recovery heading" },
+    { "type": "collection", "id": "recovery_collection", "label": "Recovery collection (optional)" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

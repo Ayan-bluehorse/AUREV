@@ -1,0 +1,19 @@
+<div class="color-{{ section.settings.color_scheme }} color-section" style="padding:{{ section.settings.space }}px 0;">
+  {%- if section.settings.show_divider -%}
+    <div class="page-width">
+      <hr style="border:0; border-top:1px solid var(--color-border); margin:0;">
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Spacer & divider",
+  "settings": [
+    { "type": "range", "id": "space", "min": 8, "max": 80, "step": 8, "default": 24, "unit": "px", "label": "Vertical spacing" },
+    { "type": "checkbox", "id": "show_divider", "default": true, "label": "Show hairline divider" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Spacer & divider" }]
+}
+{% endschema %}

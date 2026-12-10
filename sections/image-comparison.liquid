@@ -1,0 +1,86 @@
+{%- liquid
+  assign ratio_setting = section.settings.image_ratio | default: '16 / 9'
+  assign img_pos = section.settings.image_position | default: 'top'
+  assign compare_ratio = ratio_setting
+  if ratio_setting == 'adapt'
+    if section.settings.before_image != blank
+      assign compare_ratio = section.settings.before_image.aspect_ratio
+    else
+      assign compare_ratio = '16 / 9'
+    endif
+  endif
+-%}
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width" style="max-width:60rem;">
+    {%- if section.settings.heading != blank -%}<h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    <div
+      class="img-compare"
+      style="--compare-pos: 50%; --compare-img-pos: {{ img_pos }} center; aspect-ratio: {{ compare_ratio }};"
+    >
+      {% render 'responsive-image', image: section.settings.before_image, class: 'img-compare__img', loading: 'lazy', sizes: '(min-width: 990px) 960px, 100vw', alt: section.settings.before_label, placeholder: 'lifestyle-1' %}
+      <div class="img-compare__after">
+        {% render 'responsive-image', image: section.settings.after_image, class: 'img-compare__img', loading: 'lazy', sizes: '(min-width: 990px) 960px, 100vw', alt: section.settings.after_label, placeholder: 'lifestyle-2' %}
+      </div>
+      {%- if section.settings.show_labels -%}
+        <span class="img-compare__label img-compare__label--before">{{ section.settings.before_label | escape }}</span>
+        <span class="img-compare__label img-compare__label--after">{{ section.settings.after_label | escape }}</span>
+      {%- endif -%}
+      <div class="img-compare__handle" aria-hidden="true">
+        <span class="img-compare__knob">
+          {% render 'icon', icon: 'chevron-left', size: 12 %}
+          {% render 'icon', icon: 'chevron-right', size: 12 %}
+        </span>
+      </div>
+      <input
+        type="range"
+        min="2"
+        max="98"
+        step="0.5"
+        value="50"
+        class="img-compare__range"
+        aria-label="Image comparison slider"
+        oninput="this.closest('.img-compare').style.setProperty('--compare-pos', this.value + '%')"
+      >
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image comparison",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Fabric & Finish", "label": "Heading" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "16 / 9", "label": "Widescreen (16:9)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "adapt", "label": "Adapt to image" }
+      ],
+      "default": "16 / 9"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image focal position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "top"
+    },
+    { "type": "checkbox", "id": "show_labels", "default": true, "label": "Show Before / After labels" },
+    { "type": "image_picker", "id": "before_image", "label": "Before image" },
+    { "type": "text", "id": "before_label", "default": "Before", "label": "Before label" },
+    { "type": "image_picker", "id": "after_image", "label": "After image" },
+    { "type": "text", "id": "after_label", "default": "After", "label": "After label" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Image comparison" }]
+}
+{% endschema %}

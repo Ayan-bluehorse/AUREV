@@ -1,0 +1,97 @@
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- assign product = section.settings.product -%}
+<section class="full-width section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    <div class="grid grid--1-col grid--2-col-desktop" style="gap:3rem; align-items:start;">
+      <div>
+        {%- if product.featured_media -%}
+          {{
+            product.featured_media
+            | image_url: width: 1100
+            | image_tag:
+              loading: 'lazy',
+              sizes: '(min-width: 750px) 50vw, 100vw',
+              widths: '550, 800, 1100',
+              alt: product.featured_media.alt | default: product.title | escape
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {%- endif -%}
+      </div>
+
+      <div style="display:grid; gap:1.25rem;">
+        {%- for block in section.blocks -%}
+          <div {{ block.shopify_attributes }}>
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
+              {%- when 'title' -%}
+                <h2 class="h2" style="margin:0;">{{ product.title | default: 'Featured Garment' | escape }}</h2>
+              {%- when 'price' -%}
+                {%- if product != blank -%}
+                  {% render 'price', product: product, use_variant: true %}
+                {%- else -%}
+                  <div class="price">$240.00</div>
+                {%- endif -%}
+              {%- when 'buy_buttons' -%}
+                {%- if product != blank -%}
+                  <product-form>
+                    {%- form 'product', product, id: 'FeaturedProductForm' -%}
+                      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                      <button
+                        type="submit"
+                        class="button button--full"
+                        {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+                      >
+                        {%- if product.selected_or_first_available_variant.available -%}
+                          {{ 'products.product.add_to_cart' | t }}
+                        {%- else -%}
+                          {{ 'products.product.sold_out' | t }}
+                        {%- endif -%}
+                      </button>
+                    {%- endform -%}
+                  </product-form>
+                {%- endif -%}
+              {%- when 'custom_liquid' -%}
+                {{ block.settings.custom_liquid }}
+            {%- endcase -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured product",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "title", "name": "Title", "limit": 1 },
+    { "type": "price", "name": "Price", "limit": 1 },
+    { "type": "buy_buttons", "name": "Buy buttons", "limit": 1 },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product",
+      "blocks": [
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "buy_buttons" }
+      ]
+    }
+  ]
+}
+{% endschema %}

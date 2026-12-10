@@ -1,0 +1,200 @@
+{%- if card_product and card_product != empty -%}
+  {%- liquid
+    assign card_style = card_style_override | default: settings.product_card_style | default: 'luxury-minimal'
+    assign qb_pos = settings.quick_add_position | default: 'hover-overlay'
+    if qb_pos == 'floating-plus'
+      assign qb_pos = 'hover-overlay'
+    endif
+    assign qv_pos = settings.quick_view_position | default: 'top-right'
+  -%}
+  <article
+    class="product-card product-card--{{ card_style }} product-card--qb-{{ qb_pos }}{% if settings.show_secondary_image and card_product.media[1] != blank %} product-card--hover-secondary{% endif %}"
+    data-animate
+    {% if card_style == 'horizontal' %}style="flex-direction:row; gap:1.5rem; align-items:center; border-bottom:1px solid var(--color-border); padding-bottom:1.25rem;"{% endif %}
+  >
+    <div class="product-card__media" data-card-carousel style="{% if card_style == 'horizontal' %}width:10rem; flex-shrink:0;{% endif %}{% if settings.product_image_ratio == 'auto' and card_product.featured_media != blank %}--product-image-ratio:{{ card_product.featured_media.aspect_ratio }};{% endif %}">
+      {% render 'product-badge', product: card_product %}
+
+      <a href="{{ card_product.url }}" data-card-link aria-label="{{ card_product.title | escape }}" style="display:block; width:100%; height:100%;">
+        {%- if card_product.featured_media -%}
+          {%- if settings.enable_card_carousel and card_product.media.size > 1 -%}
+            {%- for media in card_product.media limit: 4 -%}
+              {{
+                media
+                | image_url: width: 900
+                | image_tag:
+                  class: 'product-card__slide-img',
+                  loading: 'lazy',
+                  sizes: '(min-width: 990px) 25vw, 50vw',
+                  widths: '360, 540, 720, 900',
+                  alt: media.alt | default: card_product.title | escape
+              }}
+            {%- endfor -%}
+          {%- else -%}
+            {{
+              card_product.featured_media
+              | image_url: width: 900
+              | image_tag:
+                class: 'product-card__img-primary',
+                loading: 'lazy',
+                sizes: '(min-width: 990px) 25vw, 50vw',
+                widths: '360, 540, 720, 900',
+                alt: card_product.featured_media.alt | default: card_product.title | escape
+            }}
+            {%- if settings.show_secondary_image and card_product.media[1] != blank -%}
+              {{
+                card_product.media[1]
+                | image_url: width: 900
+                | image_tag:
+                  class: 'product-card__img-secondary',
+                  loading: 'lazy',
+                  sizes: '(min-width: 990px) 25vw, 50vw',
+                  widths: '360, 540, 720, 900',
+                  alt: card_product.media[1].alt | default: card_product.title | escape
+              }}
+            {%- endif -%}
+          {%- endif -%}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {%- endif -%}
+      </a>
+
+      {%- if settings.enable_card_carousel and card_product.media.size > 1 -%}
+        <button type="button" class="icon-btn product-card__arrow product-card__arrow--prev" data-card-prev aria-label="Previous image">
+          {% render 'icon', icon: 'chevron-left', size: 14 %}
+        </button>
+        <button type="button" class="icon-btn product-card__arrow product-card__arrow--next" data-card-next aria-label="Next image">
+          {% render 'icon', icon: 'chevron-right', size: 14 %}
+        </button>
+        <div class="product-card__dots" aria-hidden="true">
+          {%- for media in card_product.media limit: 4 -%}
+            <span class="product-card__dot {% if forloop.first %}is-active{% endif %}"></span>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if settings.show_quick_view -%}
+        <button
+          type="button"
+          class="icon-btn product-card__qv-btn product-card__qv-btn--{{ qv_pos }} product-card__qv-btn--circle"
+          data-quick-view="{{ card_product.url }}"
+          aria-label="Quick view {{ card_product.title | escape }}"
+        >
+          {% render 'icon', icon: 'zoom-in', size: 15 %}
+        </button>
+      {%- endif -%}
+
+      {%- if settings.enable_wishlist -%}
+        <button
+          type="button"
+          class="icon-btn product-card__wishlist-btn {% if settings.show_quick_view and qv_pos == 'top-right' %}product-card__wishlist-btn--below-qv{% else %}product-card__wishlist-btn--top-right{% endif %}"
+          data-wishlist-toggle
+          data-product-handle="{{ card_product.handle }}"
+          aria-label="Add {{ card_product.title | escape }} to wishlist"
+          aria-pressed="false"
+        >
+          {% render 'icon', icon: 'heart', size: 15 %}
+        </button>
+      {%- endif -%}
+
+      {%- if settings.show_quick_add and card_product.available and qb_pos != 'bottom-inline' -%}
+          <div class="product-card__quick-add">
+            {%- if card_product.has_only_default_variant -%}
+              <product-form>
+                {%- form 'product', card_product -%}
+                  <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+                  <button type="submit" class="button button--full" style="padding:0.55rem 0.9rem; font-size:0.75rem;">
+                    {% render 'icon', icon: 'plus', size: 14 %}
+                    <span>{{ 'products.product.add_to_cart' | t }}</span>
+                  </button>
+                {%- endform -%}
+              </product-form>
+            {%- else -%}
+              <button type="button" class="button button--full" data-quick-view="{{ card_product.url }}" style="padding:0.55rem 0.9rem; font-size:0.75rem;">
+                <span>Quick Buy</span>
+              </button>
+            {%- endif -%}
+          </div>
+      {%- endif -%}
+
+      {%- if card_style == 'editorial-overlay' -%}
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.6), transparent 55%); display:flex; flex-direction:column; justify-content:flex-end; padding:1rem; color:#fff; pointer-events:none;">
+          <div style="font-weight:500;">{{ card_product.title | escape }}</div>
+          <div style="font-size:0.875rem;">{{ card_product.price | money }}</div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- unless card_style == 'editorial-overlay' -%}
+      <div style="display:grid; gap:0.35rem;">
+        {%- if card_style == 'detailed-fashion' or card_style == 'horizontal' -%}
+          {%- if card_product.vendor != blank -%}
+            <div class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em;">{{ card_product.vendor }}</div>
+          {%- endif -%}
+        {%- endif -%}
+
+        <h3 class="product-card__title">
+          <a href="{{ card_product.url }}" data-card-link class="link-underline">{{ card_product.title | escape }}</a>
+        </h3>
+
+        {% render 'price', product: card_product %}
+
+        {%- if settings.show_card_swatches and card_product.has_only_default_variant == false -%}
+          {%- assign first_opt = card_product.options_with_values.first -%}
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.2rem;">
+            {%- for val in first_opt.values limit: 6 -%}
+              {%- assign matched_var = blank -%}
+              {%- for v in card_product.variants -%}
+                {%- if v.option1 == val -%}
+                  {%- assign matched_var = v -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- assign var_img = blank -%}
+              {%- if matched_var.featured_media -%}
+                {%- assign var_img = matched_var.featured_media | image_url: width: 900 -%}
+              {%- endif -%}
+              {%- assign is_sold_out = false -%}
+              {%- if matched_var != blank and matched_var.available == false -%}{%- assign is_sold_out = true -%}{%- endif -%}
+              {%- assign variant_url = matched_var.url | default: card_product.url -%}
+              <a
+                href="{{ variant_url }}"
+                data-card-swatch="{{ var_img }}"
+                data-variant-url="{{ variant_url }}"
+                class="product-card__swatch {% if settings.card_swatch_style == 'color-circles' %}product-card__swatch--circle{% elsif settings.card_swatch_style == 'variant-images' and matched_var.featured_media %}product-card__swatch--image{% else %}product-card__swatch--chip{% endif %}{% if is_sold_out %} is-sold-out{% endif %}"
+                title="{{ val | escape }}"
+                aria-label="{{ card_product.title | escape }} - {{ val | escape }}"
+                {% if settings.card_swatch_style == 'color-circles' %}style="background-color:{{ val | downcase | replace: ' ', '' }};"{% endif %}
+              >
+                {%- if settings.card_swatch_style == 'variant-images' and matched_var.featured_media -%}
+                  <img src="{{ matched_var.featured_media | image_url: width: 64 }}" alt="{{ val | escape }}" width="24" height="30" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
+                {%- elsif settings.card_swatch_style == 'chips' -%}
+                  {{ val | escape }}
+                {%- endif -%}
+              </a>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if settings.show_quick_add and card_product.available and qb_pos == 'bottom-inline' -%}
+          <div style="margin-top:0.4rem;">
+            {%- if card_product.has_only_default_variant -%}
+              <product-form>
+                {%- form 'product', card_product -%}
+                  <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+                  <button type="submit" class="button button--full button--sm">{{ 'products.product.add_to_cart' | t }}</button>
+                {%- endform -%}
+              </product-form>
+            {%- else -%}
+              <button type="button" class="button button--full button--sm" data-quick-view="{{ card_product.url }}">Quick Buy</button>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if card_style == 'horizontal' and card_product.description != blank -%}
+          <p class="text-muted" style="margin:0.25rem 0 0; font-size:0.875rem;">{{ card_product.description | strip_html | truncatewords: 24 }}</p>
+        {%- endif -%}
+      </div>
+    {%- endunless -%}
+  </article>
+{%- endif -%}

@@ -1,0 +1,26 @@
+{%- if settings.enable_mobile_quick_bar -%}
+  <nav class="aurev-mobile-dock" aria-label="Mobile quick navigation">
+    <a href="{{ routes.root_url }}" class="aurev-mobile-dock__item{% if request.page_type == 'index' %} is-active{% endif %}">
+      {% render 'icon', icon: 'home', size: 18 %}
+      <span>Home</span>
+    </a>
+    <a href="{{ routes.all_products_collection_url }}" class="aurev-mobile-dock__item{% if request.page_type == 'collection' %} is-active{% endif %}">
+      {% render 'icon', icon: 'grid', size: 18 %}
+      <span>Shop</span>
+    </a>
+    <button type="button" class="aurev-mobile-dock__item" data-open-search aria-label="{{ 'search.title' | t }}">
+      {% render 'icon', icon: 'search', size: 18 %}
+      <span>Search</span>
+    </button>
+    {%- if settings.enable_wishlist -%}
+      <button type="button" class="aurev-mobile-dock__item" data-open-wishlist aria-label="Wishlist">
+        {% render 'icon', icon: 'heart', size: 18 %}
+        <span>Saved</span>
+      </button>
+    {%- endif -%}
+    <button type="button" class="aurev-mobile-dock__item" data-open-cart-drawer aria-label="{{ 'cart.title' | t }}">
+      {% render 'icon', icon: 'bag', size: 18 %}
+      <span>Bag (<span data-cart-count>{{ cart.item_count }}</span>)</span>
+    </button>
+  </nav>
+{%- endif -%}

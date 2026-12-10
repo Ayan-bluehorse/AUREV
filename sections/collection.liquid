@@ -1,0 +1,362 @@
+<script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign plp_style = section.settings.plp_style | default: 'modern'
+  assign filter_style = section.settings.filter_style | default: 'horizontal'
+  assign cols_desktop = section.settings.columns_desktop | default: '4'
+  if plp_style == 'luxury'
+    assign cols_desktop = '2'
+  elsif plp_style == 'classic'
+    assign cols_desktop = '3'
+  elsif plp_style == 'high-volume'
+    assign cols_desktop = '5'
+  endif
+  assign card_override = blank
+  if plp_style == 'list'
+    assign card_override = 'horizontal'
+  elsif section.settings.card_style_override != 'inherit'
+    assign card_override = section.settings.card_style_override
+  endif
+-%}
+
+<section
+  class="color-{{ section.settings.color_scheme }} color-section"
+  style="padding-top:{{ section.settings.padding_top }}px; padding-bottom:{{ section.settings.padding_bottom }}px; {% if section.settings.image_ratio != 'inherit' %}--product-image-ratio: {{ section.settings.image_ratio }};{% endif %}"
+>
+  <div class="page-width">
+    {%- if section.settings.show_breadcrumbs -%}
+      <nav aria-label="Breadcrumb" style="font-size:0.75rem; margin-bottom:1rem; opacity:0.75;">
+        <a href="{{ routes.root_url }}">Home</a> / <span>{{ collection.title | escape }}</span>
+      </nav>
+    {%- endif -%}
+
+    {%- assign col_banner_img = collection.image | default: section.settings.banner_image -%}
+    {%- if section.settings.banner_style == 'overlay' -%}
+      <div style="position:relative; min-height:18rem; display:flex; align-items:flex-end; margin-bottom:1.5rem; overflow:hidden; background:#1A1918;">
+        {%- if col_banner_img != blank -%}
+          {% render 'responsive-image', image: col_banner_img, class: 'hero-editorial__media', loading: 'eager', sizes: '100vw', alt: collection.title %}
+        {%- else -%}
+          {{ 'collection-1' | placeholder_svg_tag: 'hero-editorial__media' }}
+        {%- endif -%}
+        <div class="hero-editorial__overlay" aria-hidden="true"></div>
+        <div style="position:relative; z-index:2; padding:2rem; color:#FAF8F5;">
+          <h1 class="h1" style="margin:0;">{{ collection.title | escape }}</h1>
+          {%- if collection.description != blank -%}<div style="max-width:44rem; margin-top:0.5rem;">{{ collection.description }}</div>{%- endif -%}
+        </div>
+      </div>
+    {%- elsif section.settings.banner_style == 'split' -%}
+      <div class="grid grid--1-col grid--2-col-desktop" style="gap:2rem; align-items:center; margin-bottom:1.5rem;">
+        <div>
+          <h1 class="h1" style="margin:0 0 0.75rem;">{{ collection.title | escape }}</h1>
+          {%- if collection.description != blank -%}<div class="text-muted">{{ collection.description }}</div>{%- endif -%}
+        </div>
+        <div style="aspect-ratio:16/10; overflow:hidden; background:var(--color-secondary-background);">
+          {%- if col_banner_img != blank -%}
+            {% render 'responsive-image', image: col_banner_img, loading: 'eager', sizes: '(min-width: 750px) 50vw, 100vw', alt: collection.title, class: 'collection-split-img' %}
+          {%- else -%}
+            {{ 'collection-1' | placeholder_svg_tag: 'collection-split-img' }}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:1.5rem;">
+      <div>
+        {%- if section.settings.banner_style == 'minimal' or section.settings.banner_style == blank -%}
+          <h1 class="h1" style="margin:0;">{{ collection.title | escape }}</h1>
+          {%- if collection.description != blank -%}
+            <div class="text-muted" style="max-width:46rem; margin-top:0.5rem;">{{ collection.description }}</div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+      <div style="display:flex; align-items:center; gap:1rem;">
+        {%- if section.settings.show_product_count -%}
+          <span class="text-muted" style="font-size:0.8125rem;">{{ collection.products_count }} products</span>
+        {%- endif -%}
+        {%- if section.settings.show_grid_switcher and plp_style != 'list' -%}
+          {%- assign cols_mobile = section.settings.columns_mobile | default: '2' -%}
+          <div class="plp-grid-switcher" role="group" aria-label="Grid columns">
+            <button
+              type="button"
+              class="icon-btn plp-grid-switcher__btn plp-grid-switcher__btn--mobile {% if cols_mobile == '1' %}is-active{% endif %}"
+              data-grid-switch-mobile="1"
+              aria-label="1 column"
+              aria-pressed="{% if cols_mobile == '1' %}true{% else %}false{% endif %}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="4" y="2" width="8" height="12" rx="0.6"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn plp-grid-switcher__btn plp-grid-switcher__btn--mobile {% if cols_mobile == '2' %}is-active{% endif %}"
+              data-grid-switch-mobile="2"
+              aria-label="2 columns"
+              aria-pressed="{% if cols_mobile == '2' %}true{% else %}false{% endif %}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="12" rx="0.5"/><rect x="9" y="2" width="5" height="12" rx="0.5"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn plp-grid-switcher__btn plp-grid-switcher__btn--desktop {% if cols_desktop == '2' %}is-active{% endif %}"
+              data-grid-switch="2"
+              aria-label="2 columns"
+              aria-pressed="{% if cols_desktop == '2' %}true{% else %}false{% endif %}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="12" rx="0.5"/><rect x="9" y="2" width="5" height="12" rx="0.5"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn plp-grid-switcher__btn plp-grid-switcher__btn--desktop {% if cols_desktop == '3' %}is-active{% endif %}"
+              data-grid-switch="3"
+              aria-label="3 columns"
+              aria-pressed="{% if cols_desktop == '3' %}true{% else %}false{% endif %}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="1.5" y="2" width="3.5" height="12" rx="0.5"/><rect x="6.25" y="2" width="3.5" height="12" rx="0.5"/><rect x="11" y="2" width="3.5" height="12" rx="0.5"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn plp-grid-switcher__btn plp-grid-switcher__btn--desktop {% if cols_desktop == '4' %}is-active{% endif %}"
+              data-grid-switch="4"
+              aria-label="4 columns"
+              aria-pressed="{% if cols_desktop == '4' %}true{% else %}false{% endif %}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="2" width="2.6" height="12" rx="0.4"/><rect x="4.8" y="2" width="2.6" height="12" rx="0.4"/><rect x="8.6" y="2" width="2.6" height="12" rx="0.4"/><rect x="12.4" y="2" width="2.6" height="12" rx="0.4"/>
+              </svg>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="{% if filter_style == 'sidebar' %}plp-layout--sidebar{% elsif filter_style == 'sticky-sidebar' %}plp-layout--sticky-sidebar{% endif %}">
+      {%- if filter_style == 'sidebar' or filter_style == 'sticky-sidebar' -%}
+        <aside aria-label="{{ 'products.facets.filter_by_label' | t }}">
+          {% render 'facets', results: collection, results_url: collection.url, filter_style: 'sidebar' %}
+        </aside>
+      {%- else -%}
+        {% render 'facets', results: collection, results_url: collection.url, filter_style: filter_style %}
+      {%- endif -%}
+
+      <div id="ProductGridContainer" data-id="{{ section.id }}">
+        {%- paginate collection.products by section.settings.products_per_page -%}
+          {%- if collection.products.size == 0 -%}
+            <p>{{ 'collections.empty' | t }}</p>
+            <p>{{ 'collections.use_fewer_filters_html' | t: link: collection.url }}</p>
+          {%- else -%}
+            <div class="{% if plp_style == 'list' %}grid grid--1-col{% else %}grid grid--{{ section.settings.columns_mobile }}-col grid--{{ cols_desktop }}-col-desktop{% endif %}">
+              {%- for product in collection.products -%}
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'editorial_break' and block.settings.position == forloop.parentloop.index -%}
+                    <article class="aurev-collection-break{% if block.settings.span_2_col %} aurev-collection-break--wide{% endif %}" {{ block.shopify_attributes }}>
+                      {%- if block.settings.image != blank -%}
+                        {%- assign brk_alt = block.settings.heading | default: collection.title -%}
+                        {% render 'responsive-image', image: block.settings.image, loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', alt: brk_alt, class: 'aurev-collection-break__media' %}
+                      {%- else -%}
+                        {{ 'collection-1' | placeholder_svg_tag: 'aurev-collection-break__media' }}
+                      {%- endif -%}
+                      <div class="aurev-collection-break__overlay" aria-hidden="true"></div>
+                      <div class="aurev-collection-break__content">
+                        {%- if block.settings.eyebrow != blank -%}
+                          <span class="aurev-eyebrow" style="color:rgba(250,248,245,0.82); margin-bottom:0.4rem;">{{ block.settings.eyebrow | escape }}</span>
+                        {%- endif -%}
+                        {%- if block.settings.heading != blank -%}
+                          <h3 class="h3" style="margin:0 0 0.5rem; color:#faf8f5;">{{ block.settings.heading | escape }}</h3>
+                        {%- endif -%}
+                        {%- if block.settings.text != blank -%}
+                          <p style="margin:0 0 1rem; font-size:0.85rem; color:rgba(250,248,245,0.85); max-width:26rem;">{{ block.settings.text | escape }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.button_label != blank -%}
+                          <a href="{{ block.settings.link | default: routes.all_products_collection_url }}" class="button button--sm" style="background:#faf8f5; color:#1a1918; border-color:#faf8f5;">
+                            {{ block.settings.button_label | escape }}
+                          </a>
+                        {%- endif -%}
+                      </div>
+                    </article>
+                  {%- endif -%}
+                {%- endfor -%}
+                {% render 'product-card', card_product: product, card_style_override: card_override %}
+              {%- endfor -%}
+            </div>
+            <div style="margin-top:2.5rem; text-align:center;">
+              {%- if section.settings.pagination_style == 'load-more' or section.settings.pagination_style == 'infinite' -%}
+                {%- if paginate.next -%}
+                  <button
+                    type="button"
+                    class="button button--secondary"
+                    data-load-more="{{ paginate.next.url }}"
+                    {% if section.settings.pagination_style == 'infinite' %}data-infinite-scroll{% endif %}
+                  >
+                    Load more
+                  </button>
+                {%- endif -%}
+              {%- else -%}
+                {%- if paginate.pages > 1 -%}
+                  <nav class="aurev-pagination" aria-label="Pagination">
+                    {%- if paginate.previous -%}
+                      <a href="{{ paginate.previous.url }}" class="aurev-pagination__btn" aria-label="Previous page">&larr; Previous</a>
+                    {%- endif -%}
+                    <div class="aurev-pagination__pages">
+                      {%- for part in paginate.parts -%}
+                        {%- if part.is_link -%}
+                          <a href="{{ part.url }}" class="aurev-pagination__page">{{ part.title }}</a>
+                        {%- elsif part.title == paginate.current_page -%}
+                          <span class="aurev-pagination__page is-current" aria-current="page">{{ part.title }}</span>
+                        {%- else -%}
+                          <span class="aurev-pagination__ellipsis">{{ part.title }}</span>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                    {%- if paginate.next -%}
+                      <a href="{{ paginate.next.url }}" class="aurev-pagination__btn" aria-label="Next page">Next &rarr;</a>
+                    {%- endif -%}
+                  </nav>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [
+    {
+      "type": "select",
+      "id": "banner_style",
+      "label": "Collection banner style",
+      "options": [
+        { "value": "minimal", "label": "Minimal text header" },
+        { "value": "split", "label": "Split text & image" },
+        { "value": "overlay", "label": "Full-width image overlay" }
+      ],
+      "default": "minimal"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Fallback banner image (when collection has no image)"
+    },
+    {
+      "type": "select",
+      "id": "plp_style",
+      "label": "Collection layout style",
+      "options": [
+        { "value": "luxury", "label": "1. Luxury editorial (2-col)" },
+        { "value": "classic", "label": "2. Classic fashion (3-col)" },
+        { "value": "modern", "label": "3. Modern commerce (4-col)" },
+        { "value": "promotional", "label": "4. Promotional editorial" },
+        { "value": "high-volume", "label": "5. High-volume catalogue (5-col)" },
+        { "value": "list", "label": "6. Detailed list view" }
+      ],
+      "default": "modern"
+    },
+    {
+      "type": "select",
+      "id": "filter_style",
+      "label": "Filter presentation",
+      "options": [
+        { "value": "horizontal", "label": "Horizontal dropdowns" },
+        { "value": "sidebar", "label": "Left sidebar" },
+        { "value": "sticky-sidebar", "label": "Sticky left sidebar" },
+        { "value": "drawer", "label": "Slide-out filter drawer" }
+      ],
+      "default": "horizontal"
+    },
+    {
+      "type": "select",
+      "id": "card_style_override",
+      "label": "Product card style",
+      "options": [
+        { "value": "inherit", "label": "Use global setting" },
+        { "value": "luxury-minimal", "label": "Luxury minimal" },
+        { "value": "detailed-fashion", "label": "Classic fashion" },
+        { "value": "quick-shop", "label": "Quick-add overlay" },
+        { "value": "commercial-bordered", "label": "Commercial bordered" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Product image ratio",
+      "options": [
+        { "value": "inherit", "label": "Use global setting" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "4 / 5", "label": "Fashion (4:5)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns (Modern/Promo)",
+      "options": [
+        { "value": "2", "label": "2 columns" },
+        { "value": "3", "label": "3 columns" },
+        { "value": "4", "label": "4 columns" },
+        { "value": "5", "label": "5 columns" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "2"
+    },
+    { "type": "range", "id": "products_per_page", "min": 8, "max": 36, "step": 4, "default": 16, "label": "Products per page" },
+    {
+      "type": "select",
+      "id": "pagination_style",
+      "label": "Pagination & lazy loading",
+      "options": [
+        { "value": "standard", "label": "Standard pages" },
+        { "value": "load-more", "label": "Load more button" },
+        { "value": "infinite", "label": "Infinite scroll (lazy load)" }
+      ],
+      "default": "standard"
+    },
+    { "type": "checkbox", "id": "show_breadcrumbs", "default": true, "label": "Show breadcrumbs" },
+    { "type": "checkbox", "id": "show_product_count", "default": true, "label": "Show product count" },
+    { "type": "checkbox", "id": "show_grid_switcher", "default": true, "label": "Show desktop grid switcher (2/3/4)" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 96, "step": 8, "default": 48, "unit": "px", "label": "Top padding" },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 96, "step": 8, "default": 64, "unit": "px", "label": "Bottom padding" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "editorial_break",
+      "name": "Editorial Campaign Break",
+      "limit": 3,
+      "settings": [
+        { "type": "range", "id": "position", "min": 1, "max": 24, "step": 1, "default": 5, "label": "Insert before product #" },
+        { "type": "checkbox", "id": "span_2_col", "default": true, "label": "Span 2 columns on desktop" },
+        { "type": "image_picker", "id": "image", "label": "Campaign image" },
+        { "type": "text", "id": "eyebrow", "default": "Seasonal Edit", "label": "Eyebrow" },
+        { "type": "text", "id": "heading", "default": "Crafted in Natural Fibers", "label": "Heading" },
+        { "type": "text", "id": "text", "default": "Explore our curated seasonal capsule.", "label": "Text" },
+        { "type": "text", "id": "button_label", "default": "Explore Edit", "label": "Button label" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ]
+}
+{% endschema %}

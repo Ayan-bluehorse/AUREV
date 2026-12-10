@@ -1,0 +1,26 @@
+{%- if image != blank -%}
+  {%- liquid
+    assign img_widths = widths | default: '360, 540, 720, 900, 1200, 1600, 2000, 2400'
+    assign img_sizes = sizes | default: '(min-width: 990px) 50vw, 100vw'
+    assign img_loading = loading | default: 'lazy'
+    assign img_decoding = 'async'
+    if img_loading == 'eager'
+      assign img_decoding = 'sync'
+    endif
+    assign img_alt = alt | default: image.alt | default: shop.name | escape
+  -%}
+  {{
+    image
+    | image_url: width: max_width | default: 2000
+    | image_tag:
+      class: class,
+      loading: img_loading,
+      decoding: img_decoding,
+      fetchpriority: fetchpriority,
+      sizes: img_sizes,
+      widths: img_widths,
+      alt: img_alt
+  }}
+{%- else -%}
+  {{ placeholder | default: 'image' | placeholder_svg_tag: class }}
+{%- endif -%}

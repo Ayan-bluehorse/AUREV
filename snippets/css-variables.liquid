@@ -1,0 +1,44 @@
+{% style %}
+  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+  {% for scheme in settings.color_schemes -%}
+    {% if forloop.index == 1 %}:root,{% endif %}
+    .color-{{ scheme.id }} {
+      --color-background: {{ scheme.settings.background }};
+      --color-secondary-background: {{ scheme.settings.secondary_background }};
+      --color-foreground: {{ scheme.settings.text }};
+      --color-muted: {{ scheme.settings.muted_text }};
+      --color-button: {{ scheme.settings.button }};
+      --color-button-text: {{ scheme.settings.button_label }};
+      --color-secondary-button-text: {{ scheme.settings.secondary_button_label }};
+      --color-border: {{ scheme.settings.border }};
+      --color-accent: {{ scheme.settings.accent }};
+      --color-sale: {{ scheme.settings.sale_price }};
+      --color-badge-bg: {{ scheme.settings.badge_background }};
+      --color-badge-text: {{ scheme.settings.badge_text }};
+    }
+  {% endfor %}
+
+  :root {
+    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
+    --font-primary--style: {{ settings.type_primary_font.style }};
+    --font-primary--weight: {{ settings.type_primary_font.weight }};
+    --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+    --font-heading--family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+    --font-heading--weight: {{ settings.type_header_font.weight }};
+    --font-heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+    --heading-letter-spacing: {{ settings.heading_letter_spacing | times: 0.01 }}em;
+    --nav-text-transform: {% if settings.nav_uppercase %}uppercase{% else %}none{% endif %};
+    --page-width: {{ settings.max_page_width }};
+    --page-margin: {{ settings.min_page_margin }}px;
+    --grid-gap: {{ settings.grid_gap }}px;
+    --card-radius: {{ settings.card_corner_radius }}px;
+    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --product-image-ratio: {{ settings.product_image_ratio | default: '3 / 4' }};
+    --product-image-fit: {{ settings.product_image_fit | default: 'cover' }};
+    --anim-duration: {{ settings.animation_duration | default: 600 }}ms;
+  }
+{% endstyle %}

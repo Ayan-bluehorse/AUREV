@@ -1,0 +1,88 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    {%- if section.settings.title != blank -%}
+      <h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.title | escape }}</h2>
+    {%- endif -%}
+
+    <div class="grid grid--2-col grid--{{ section.settings.columns }}-col-desktop">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          assign col_alt = col.title | default: 'Collection'
+          assign col_img = block.settings.image | default: col.featured_image
+          assign img_pos = section.settings.image_position | default: 'top'
+        -%}
+        <article {{ block.shopify_attributes }} class="product-card" data-animate>
+          <a
+            href="{{ col.url | default: routes.collections_url }}"
+            class="product-card__media"
+            style="--card-image-position:{{ img_pos }} center;{% if section.settings.card_style == 'circular' %}border-radius:9999px; aspect-ratio:1/1;{% elsif section.settings.card_style == 'square' %}aspect-ratio:1/1;{% elsif section.settings.card_style == 'adapt' and col_img != blank %}aspect-ratio:{{ col_img.aspect_ratio }};{% endif %}"
+          >
+            {% render 'responsive-image', image: col_img, loading: 'lazy', sizes: '(min-width: 750px) 33vw, 50vw', alt: col_alt, placeholder: 'collection-1' %}
+            {%- if section.settings.card_style == 'overlay' -%}
+              <div style="position:absolute; inset:0; background:rgba(0,0,0,0.3); display:flex; align-items:flex-end; padding:1.25rem; color:#fff;">
+                <span class="h3" style="margin:0;">{{ block.settings.custom_title | default: col.title | default: 'Collection' | escape }}</span>
+              </div>
+            {%- endif -%}
+          </a>
+          {%- unless section.settings.card_style == 'overlay' -%}
+            <h3 class="product-card__title" {% if section.settings.card_style == 'circular' %}style="text-align:center;"{% endif %}>
+              <a href="{{ col.url | default: routes.collections_url }}" class="link-underline">
+                {{ block.settings.custom_title | default: col.title | default: 'Collection' | escape }}
+              </a>
+            </h3>
+          {%- endunless -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection list",
+  "settings": [
+    { "type": "text", "id": "title", "default": "Shop by Category", "label": "Heading" },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "options": [
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "portrait", "label": "Portrait cards" },
+        { "value": "square", "label": "Square cards" },
+        { "value": "circular", "label": "Circular categories" },
+        { "value": "overlay", "label": "Text-overlay cards" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image focal position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "top"
+    },
+    { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "default": 3, "label": "Desktop columns" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Custom image" },
+        { "type": "text", "id": "custom_title", "label": "Custom title" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Collection list", "blocks": [{ "type": "collection" }, { "type": "collection" }, { "type": "collection" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,42 @@
+{%- assign loc_prefix = id_prefix | default: section.id | default: 'Loc' -%}
+{%- assign country_form_id = loc_prefix | append: 'CountryForm' -%}
+{%- assign country_select_id = loc_prefix | append: 'CountrySelector' -%}
+{%- assign lang_form_id = loc_prefix | append: 'LanguageForm' -%}
+{%- assign lang_select_id = loc_prefix | append: 'LanguageSelector' -%}
+<div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+  {%- if localization.available_countries.size > 1 -%}
+    <localization-form>
+      {%- form 'localization', id: country_form_id -%}
+        <label class="visually-hidden" for="{{ country_select_id }}">{{ 'localization.country_label' | t }}</label>
+        <select id="{{ country_select_id }}" name="country_code" class="select__select" aria-label="{{ 'localization.country_label' | t }}">
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+              {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+            </option>
+          {%- endfor -%}
+        </select>
+        <noscript>
+          <button type="submit" class="button button--secondary">{{ 'localization.update_country' | t }}</button>
+        </noscript>
+      {%- endform -%}
+    </localization-form>
+  {%- endif -%}
+
+  {%- if localization.available_languages.size > 1 -%}
+    <localization-form>
+      {%- form 'localization', id: lang_form_id -%}
+        <label class="visually-hidden" for="{{ lang_select_id }}">{{ 'localization.language_label' | t }}</label>
+        <select id="{{ lang_select_id }}" name="language_code" class="select__select" aria-label="{{ 'localization.language_label' | t }}">
+          {%- for language in localization.available_languages -%}
+            <option value="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+              {{ language.endonym_name | capitalize }}
+            </option>
+          {%- endfor -%}
+        </select>
+        <noscript>
+          <button type="submit" class="button button--secondary">{{ 'localization.update_language' | t }}</button>
+        </noscript>
+      {%- endform -%}
+    </localization-form>
+  {%- endif -%}
+</div>

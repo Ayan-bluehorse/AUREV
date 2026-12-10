@@ -1,0 +1,95 @@
+{%- if predictive_search.performed -%}
+  <div id="predictive-search-results" class="search-results-stack">
+    {%- if predictive_search.resources.queries.size > 0 -%}
+      <div>
+        <h3 class="search-section-heading">Popular Suggestions</h3>
+        <div class="search-list">
+          {%- for query in predictive_search.resources.queries -%}
+            <button type="button" class="search-suggestion-row" data-search-term="{{ query.text | escape }}">
+              {% render 'icon', icon: 'search', size: 15 %}
+              <span>{{ query.styled_text }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if predictive_search.resources.collections.size > 0 -%}
+      <div>
+        <h3 class="search-section-heading">Categories</h3>
+        <div class="search-list">
+          {%- for collection in predictive_search.resources.collections -%}
+            <a href="{{ collection.url }}" class="search-category-row">
+              {{ collection.title | escape }}
+            </a>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if predictive_search.resources.products.size > 0 -%}
+      <div>
+        <h3 class="search-section-heading">{{ 'search.predictive_search.products' | t }}</h3>
+        <div class="search-list">
+          {%- for product in predictive_search.resources.products -%}
+            {%- assign first_sku = product.selected_or_first_available_variant.sku -%}
+            <a href="{{ product.url }}" class="search-product-row">
+              <div class="search-product-row__thumb">
+                {%- if product.featured_media -%}
+                  {{ product.featured_media | image_url: width: 160 | image_tag: loading: 'lazy', alt: product.title | escape }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {%- endif -%}
+              </div>
+              <div class="search-product-row__meta">
+                <div class="search-product-row__title">{{ product.title | escape }}</div>
+                {%- if first_sku != blank -%}
+                  <div class="search-product-row__sku">{{ first_sku | escape }}</div>
+                {%- elsif product.vendor != blank -%}
+                  <div class="search-product-row__sku">{{ product.vendor | escape }}</div>
+                {%- endif -%}
+                <div class="search-product-row__price">
+                  <span>{{ product.price | money }}</span>
+                  {%- if product.compare_at_price > product.price -%}
+                    {%- assign save_amt = product.compare_at_price | minus: product.price | money -%}
+                    <span class="search-product-row__save">Save {{ save_amt }}</span>
+                    <s class="search-product-row__compare">{{ product.compare_at_price | money }}</s>
+                  {%- endif -%}
+                </div>
+              </div>
+            </a>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if predictive_search.resources.articles.size > 0 or predictive_search.resources.pages.size > 0 -%}
+      <div>
+        <h3 class="search-section-heading">Journal &amp; Pages</h3>
+        <div class="search-list">
+          {%- for article in predictive_search.resources.articles -%}
+            <a href="{{ article.url }}" class="search-product-row">
+              {%- if article.image -%}
+                <div class="search-product-row__thumb">
+                  {{ article.image | image_url: width: 140 | image_tag: loading: 'lazy', alt: article.title | escape }}
+                </div>
+              {%- endif -%}
+              <div class="search-product-row__meta">
+                <div class="search-product-row__sku">Journal Story</div>
+                <div class="search-product-row__title">{{ article.title | escape }}</div>
+              </div>
+            </a>
+          {%- endfor -%}
+          {%- for page in predictive_search.resources.pages -%}
+            <a href="{{ page.url }}" class="search-category-row">{{ page.title | escape }}</a>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <a href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}" class="search-view-all">
+      <span>{{ 'search.predictive_search.search_for' | t: terms: predictive_search.terms }}</span>
+      {% render 'icon', icon: 'arrow-right', size: 16 %}
+    </a>
+  </div>
+{%- endif -%}

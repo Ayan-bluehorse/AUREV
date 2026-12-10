@@ -1,0 +1,100 @@
+<script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section">
+  <div class="page-width">
+    <header style="max-width:42rem; margin:0 auto 2.5rem; text-align:center;">
+      <span class="aurev-eyebrow" style="margin-bottom:0.65rem;">Catalog &amp; Editorial Search</span>
+      <h1 class="h1" style="margin-bottom:1.5rem;">{{ 'search.title' | t }}</h1>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" style="display:flex; gap:0.65rem; max-width:34rem; margin:0 auto;">
+        <label class="visually-hidden" for="SearchPageInput">{{ 'search.title' | t }}</label>
+        <input
+          id="SearchPageInput"
+          class="field__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.placeholder' | t }}"
+        >
+        <button type="submit" class="button">{{ 'search.submit' | t }}</button>
+      </form>
+    </header>
+
+    {%- if search.performed -%}
+      <p class="text-muted" style="margin-bottom:1.5rem; font-size:0.875rem; font-variant-numeric:tabular-nums;">
+        {{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}
+      </p>
+
+      {% render 'facets', results: search, results_url: routes.search_url %}
+
+      <div id="ProductGridContainer" data-id="{{ section.id }}">
+        {%- paginate search.results by 16 -%}
+          {%- if search.results_count == 0 -%}
+            <div style="text-align:center; padding:4rem 1.5rem; border:1px solid var(--color-border); border-radius:var(--card-radius, 0px);">
+              <p class="text-muted" style="margin:0 0 1.5rem;">{{ 'search.no_results_html' | t: terms: search.terms }}</p>
+              <a href="{{ routes.all_products_collection_url }}" class="button">Explore All Products</a>
+            </div>
+          {%- else -%}
+            <div class="grid grid--2-col grid--4-col-desktop">
+              {%- for item in search.results -%}
+                {%- case item.object_type -%}
+                  {%- when 'product' -%}
+                    {% render 'product-card', card_product: item %}
+                  {%- else -%}
+                    <article class="product-card" style="display:flex; flex-direction:column; justify-content:space-between; padding:1.35rem; border:1px solid var(--color-border); border-radius:var(--card-radius, 0px);">
+                      {%- if item.image -%}
+                        <a href="{{ item.url }}" class="product-card__media" style="margin-bottom:1rem;">
+                          {% render 'responsive-image', image: item.image, loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw', alt: item.title %}
+                        </a>
+                      {%- endif -%}
+                      <div>
+                        <span class="aurev-eyebrow" style="margin-bottom:0.4rem;">{{ item.object_type }}</span>
+                        <h3 class="product-card__title" style="margin:0 0 0.5rem;">
+                          <a href="{{ item.url }}" class="link-underline">{{ item.title | escape }}</a>
+                        </h3>
+                        {%- if item.content != blank -%}
+                          <p class="text-muted" style="margin:0; font-size:0.85rem;">{{ item.content | strip_html | truncatewords: 16 }}</p>
+                        {%- endif -%}
+                      </div>
+                      <a href="{{ item.url }}" class="link-underline" style="margin-top:1rem; font-size:0.8125rem; align-self:flex-start;">View {{ item.object_type }} &rarr;</a>
+                    </article>
+                {%- endcase -%}
+              {%- endfor -%}
+            </div>
+
+            {%- if paginate.pages > 1 -%}
+              <nav class="aurev-pagination" aria-label="Pagination">
+                {%- if paginate.previous -%}
+                  <a href="{{ paginate.previous.url }}" class="aurev-pagination__btn" aria-label="Previous page">&larr; Previous</a>
+                {%- endif -%}
+                <div class="aurev-pagination__pages">
+                  {%- for part in paginate.parts -%}
+                    {%- if part.is_link -%}
+                      <a href="{{ part.url }}" class="aurev-pagination__page">{{ part.title }}</a>
+                    {%- elsif part.title == paginate.current_page -%}
+                      <span class="aurev-pagination__page is-current" aria-current="page">{{ part.title }}</span>
+                    {%- else -%}
+                      <span class="aurev-pagination__ellipsis">{{ part.title }}</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+                {%- if paginate.next -%}
+                  <a href="{{ paginate.next.url }}" class="aurev-pagination__btn" aria-label="Next page">Next &rarr;</a>
+                {%- endif -%}
+              </nav>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:general.search",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

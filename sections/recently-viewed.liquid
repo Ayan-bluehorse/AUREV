@@ -1,0 +1,102 @@
+<section
+  class="section-spacing color-{{ section.settings.color_scheme }} color-section"
+  data-recently-viewed="{{ section.id }}"
+  data-current-handle="{{ product.handle | default: '' }}"
+  hidden
+>
+  <div class="page-width">
+    <h2 class="h2" style="margin-bottom:2rem;">{{ section.settings.heading | escape }}</h2>
+    <div id="RecentlyViewedGrid-{{ section.id }}" class="grid grid--2-col grid--4-col-desktop"></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const formatMoney = (cents) => {
+      const amount = (Number(cents) || 0) / 100;
+      const currency = (window.theme && window.theme.currency) || 'USD';
+      const locale = (window.theme && window.theme.locale) || undefined;
+      try {
+        return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
+      } catch (e) {
+        return `${currency} ${amount.toFixed(2)}`;
+      }
+    };
+
+    const initRecentlyViewed = async () => {
+      const sec = document.querySelector('[data-recently-viewed="{{ section.id }}"]');
+      if (!sec) return;
+      const key = 'aurev_recently_viewed';
+      const current = sec.dataset.currentHandle;
+      let items = [];
+      try {
+        items = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(items)) items = [];
+      } catch (e) {
+        items = [];
+      }
+      if (current) {
+        items = [current, ...items.filter((h) => h !== current)].slice(0, 8);
+        try {
+          localStorage.setItem(key, JSON.stringify(items));
+        } catch (e) {}
+      }
+      const others = items.filter((h) => h && h !== current).slice(0, 4);
+      if (!others.length) return;
+      const grid = document.getElementById('RecentlyViewedGrid-{{ section.id }}');
+      if (!grid) return;
+
+      const rootUrl = ((window.theme && window.theme.routes && window.theme.routes.root_url) || '/').replace(/\/?$/, '/');
+      const cards = await Promise.all(
+        others.map(async (handle) => {
+          try {
+            const res = await fetch(`${rootUrl}products/${encodeURIComponent(handle)}.js`);
+            if (!res.ok) return '';
+            const p = await res.json();
+            const safeTitle = escapeHtml(p.title);
+            const safeUrl = escapeHtml(p.url);
+            const imgSrc = p.featured_image ? escapeHtml(p.featured_image) : '';
+            const img = imgSrc ? `<img src="${imgSrc}" alt="${safeTitle}" loading="lazy">` : '';
+            const priceHtml =
+              p.compare_at_price && p.compare_at_price > p.price
+                ? `<span class="price__sale">${formatMoney(p.price)}</span> <s class="price__compare">${formatMoney(p.compare_at_price)}</s>`
+                : `<span>${formatMoney(p.price)}</span>`;
+            return `<article class="product-card"><a href="${safeUrl}" class="product-card__media">${img}</a><div class="product-card__info"><h3 class="product-card__title"><a href="${safeUrl}" class="link-underline">${safeTitle}</a></h3><div class="price">${priceHtml}</div></div></article>`;
+          } catch (e) {
+            return '';
+          }
+        })
+      );
+      grid.innerHTML = cards.join('');
+      if (grid.children.length) sec.hidden = false;
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initRecentlyViewed);
+    } else {
+      initRecentlyViewed();
+    }
+    document.addEventListener('shopify:section:load', (e) => {
+      if (e.detail && e.detail.sectionId === '{{ section.id }}') initRecentlyViewed();
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Recently Viewed", "label": "Heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Recently viewed" }]
+}
+{% endschema %}

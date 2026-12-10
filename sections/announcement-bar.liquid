@@ -1,0 +1,174 @@
+{%- if section.blocks.size > 0 -%}
+  {%- assign bar_style = section.settings.layout_style | default: 'single' -%}
+  <div
+    class="full-width announcement-bar announcement-bar--{{ bar_style }} color-{{ section.settings.color_scheme }} color-section"
+    data-section-id="{{ section.id }}"
+    role="region"
+    aria-label="Announcement"
+  >
+    <div class="page-width announcement-bar__inner">
+      {%- if bar_style == 'split' -%}
+        <div class="announcement-bar__left">
+          {%- assign first_block = section.blocks.first -%}
+          {%- if first_block.settings.icon != 'none' -%}
+            {% render 'icon', icon: first_block.settings.icon, size: 14 %}
+          {%- endif -%}
+          {%- if first_block.settings.link != blank -%}
+            <a href="{{ first_block.settings.link }}">{{ first_block.settings.text | escape }}</a>
+          {%- else -%}
+            <span>{{ first_block.settings.text | escape }}</span>
+          {%- endif -%}
+        </div>
+        <div class="announcement-bar__right">
+          {% render 'localization-selector' %}
+        </div>
+
+      {%- elsif bar_style == 'marquee' -%}
+        <div class="announcement-marquee" aria-live="off">
+          <div class="announcement-marquee__track">
+            {%- for half in (1..2) -%}
+              <div class="announcement-marquee__group" {% if half == 2 %}aria-hidden="true"{% endif %}>
+                {%- for i in (1..4) -%}
+                  {%- for block in section.blocks -%}
+                    <span class="announcement-marquee__item" {% if half == 1 and i == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                      {%- if block.settings.icon != 'none' -%}{% render 'icon', icon: block.settings.icon, size: 14 %}{%- endif -%}
+                      {%- if block.settings.link != blank -%}
+                        <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+                      {%- else -%}
+                        <span>{{ block.settings.text | escape }}</span>
+                      {%- endif -%}
+                    </span>
+                  {%- endfor -%}
+                {%- endfor -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+
+      {%- elsif bar_style == 'countdown' and section.settings.countdown_end != blank -%}
+        {%- assign first_block = section.blocks.first -%}
+        <div class="announcement-bar__center" style="display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0.75rem;">
+          <span>{{ first_block.settings.text | escape }}</span>
+          <span class="announcement-countdown" data-countdown-end="{{ section.settings.countdown_end | escape }}" style="font-variant-numeric:tabular-nums; font-weight:600;"></span>
+          {%- if first_block.settings.link != blank -%}
+            <a href="{{ first_block.settings.link }}" style="text-decoration:underline;">{{ section.settings.countdown_cta | default: 'Shop now' | escape }}</a>
+          {%- endif -%}
+        </div>
+
+      {%- elsif bar_style == 'rotating' and section.blocks.size > 1 -%}
+        <div class="announcement-rotator" data-interval="{{ section.settings.rotate_speed | times: 1000 }}">
+          {%- for block in section.blocks -%}
+            <div class="announcement-rotator__slide {% if forloop.first %}is-active{% endif %}" {{ block.shopify_attributes }} {% unless forloop.first %}hidden{% endunless %}>
+              {%- if block.settings.icon != 'none' -%}{% render 'icon', icon: block.settings.icon, size: 14 %}{%- endif -%}
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+              {%- else -%}
+                <span>{{ block.settings.text | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+      {%- else -%}
+        {%- assign first_block = section.blocks.first -%}
+        <div class="announcement-bar__center" {{ first_block.shopify_attributes }}>
+          {%- if first_block.settings.icon != 'none' -%}{% render 'icon', icon: first_block.settings.icon, size: 14 %}{%- endif -%}
+          {%- if first_block.settings.link != blank -%}
+            <a href="{{ first_block.settings.link }}">{{ first_block.settings.text | escape }}</a>
+          {%- else -%}
+            <span>{{ first_block.settings.text | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.enable_dismiss -%}
+        <button type="button" class="icon-btn announcement-bar__close" onclick="this.closest('.announcement-bar').remove()" aria-label="{{ 'accessibility.close' | t }}">
+          {% render 'icon', icon: 'close', size: 14 %}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout_style",
+      "label": "Announcement style",
+      "options": [
+        { "value": "single", "label": "Single announcement" },
+        { "value": "rotating", "label": "Rotating announcements" },
+        { "value": "marquee", "label": "Scrolling marquee" },
+        { "value": "split", "label": "Split with localization" },
+        { "value": "countdown", "label": "Promotional countdown" }
+      ],
+      "default": "single"
+    },
+    {
+      "type": "range",
+      "id": "rotate_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "label": "Rotation speed"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "label": "Countdown end date (ISO, e.g. 2026-12-31T23:59:59Z)",
+      "info": "Used only when Announcement style is set to Promotional countdown."
+    },
+    {
+      "type": "text",
+      "id": "countdown_cta",
+      "default": "Explore",
+      "label": "Countdown link label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_dismiss",
+      "default": false,
+      "label": "Allow customers to dismiss"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        { "type": "text", "id": "text", "default": "Complimentary shipping on orders over $150", "label": "Text" },
+        { "type": "url", "id": "link", "label": "Link" },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "package", "label": "Package" },
+            { "value": "check", "label": "Checkmark" }
+          ],
+          "default": "none"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "announcement" }
+    ]
+  }
+}
+{% endschema %}

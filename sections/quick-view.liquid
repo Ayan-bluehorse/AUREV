@@ -1,0 +1,155 @@
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+<div id="QuickViewContent" style="display:grid; gap:1.5rem;">
+  <div class="grid grid--1-col grid--2-col-desktop" style="gap:1.5rem; align-items:start;">
+    <div class="qv-gallery">
+      {%- if product.media.size > 0 -%}
+        <div class="qv-gallery__stage">
+          <div class="qv-gallery__track" data-qv-track>
+            {%- for media in product.media -%}
+              <div class="qv-gallery__slide" data-qv-slide="{{ media.id }}">
+                {%- assign media_alt = media.alt | default: product.title -%}
+                {%- if media.media_type == 'image' -%}
+                  {% render 'responsive-image', image: media, loading: 'eager', sizes: '(min-width: 750px) 40vw, 100vw', alt: media_alt %}
+                {%- else -%}
+                  {{ media.preview_image | image_url: width: 900 | image_tag: loading: 'eager', alt: media_alt | escape }}
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+          {%- if product.media.size > 1 -%}
+            <button type="button" class="icon-btn qv-gallery__arrow qv-gallery__arrow--prev" data-qv-prev aria-label="Previous image">
+              {% render 'icon', icon: 'chevron-left', size: 16 %}
+            </button>
+            <button type="button" class="icon-btn qv-gallery__arrow qv-gallery__arrow--next" data-qv-next aria-label="Next image">
+              {% render 'icon', icon: 'chevron-right', size: 16 %}
+            </button>
+          {%- endif -%}
+        </div>
+
+        {%- if product.media.size > 1 -%}
+          <div class="qv-gallery__thumbs-wrap">
+            {%- if product.media.size > 4 -%}
+              <button type="button" class="icon-btn qv-gallery__thumb-nav" data-qv-thumbs-prev aria-label="Scroll thumbnails left">
+                {% render 'icon', icon: 'chevron-left', size: 14 %}
+              </button>
+            {%- endif -%}
+            <div class="qv-gallery__thumbs" data-qv-thumbs>
+              {%- for media in product.media -%}
+                <button
+                  type="button"
+                  class="qv-gallery__thumb {% if forloop.first %}is-active{% endif %}"
+                  data-qv-thumb="{{ forloop.index0 }}"
+                  aria-label="View image {{ forloop.index }}"
+                >
+                  {{ media.preview_image | image_url: width: 140 | image_tag: loading: 'lazy', alt: product.title | escape }}
+                </button>
+              {%- endfor -%}
+            </div>
+            {%- if product.media.size > 4 -%}
+              <button type="button" class="icon-btn qv-gallery__thumb-nav" data-qv-thumbs-next aria-label="Scroll thumbnails right">
+                {% render 'icon', icon: 'chevron-right', size: 14 %}
+              </button>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {%- endif -%}
+    </div>
+
+    <div style="display:grid; gap:1rem;">
+      {%- if product.vendor != blank -%}
+        <span class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em;">{{ product.vendor }}</span>
+      {%- endif -%}
+      <h2 class="h2" style="margin:0;">{{ product.title | escape }}</h2>
+
+      <div class="price" data-qv-price>
+        {%- if current_variant.compare_at_price > current_variant.price -%}
+          <s class="price__compare">{{ current_variant.compare_at_price | money }}</s>
+          <span class="price__sale">{{ current_variant.price | money }}</span>
+        {%- else -%}
+          <span>{{ current_variant.price | money }}</span>
+        {%- endif -%}
+      </div>
+
+      <product-form>
+        <p data-product-form-error role="alert" hidden style="color:var(--color-sale); font-size:0.875rem;"></p>
+        {%- form 'product', product, id: 'QuickViewForm' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-qv-variant-id>
+
+          {%- unless product.has_only_default_variant -%}
+            <div class="qv-variants">
+              {%- for option in product.options_with_values -%}
+                <fieldset class="qv-option-group">
+                  <legend class="qv-option-group__label">
+                    {{ option.name }}: <strong data-qv-option-label="{{ forloop.index0 }}">{{ option.selected_value }}</strong>
+                  </legend>
+                  <div class="qv-option-group__pills">
+                    {%- for value in option.values -%}
+                      {%- liquid
+                        assign is_selected = false
+                        if option.selected_value == value
+                          assign is_selected = true
+                        endif
+                      -%}
+                      <button
+                        type="button"
+                        class="button button--sm qv-variant-btn {% if is_selected %}is-selected{% else %}button--secondary{% endif %}"
+                        data-qv-option
+                        data-option-index="{{ forloop.parentloop.index0 }}"
+                        data-option-value="{{ value | escape }}"
+                        aria-pressed="{% if is_selected %}true{% else %}false{% endif %}"
+                        style="min-width:2.75rem;"
+                      >
+                        {{ value | escape }}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            </div>
+
+            <script type="application/json" data-qv-variants>
+              [
+                {%- for v in product.variants -%}
+                  {
+                    "id": {{ v.id }},
+                    "options": {{ v.options | json }},
+                    "available": {{ v.available | json }},
+                    "price": {{ v.price | money | json }},
+                    "compare_at_price": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | json }}{% else %}null{% endif %},
+                    "media_id": {{ v.featured_media.id | default: 'null' }}
+                  }{%- unless forloop.last -%},{%- endunless -%}
+                {%- endfor -%}
+              ]
+            </script>
+          {%- endunless -%}
+
+          <button
+            type="submit"
+            class="button button--full"
+            data-qv-submit
+            data-label-add="{{ 'products.product.add_to_cart' | t | escape }}"
+            data-label-sold="{{ 'products.product.sold_out' | t | escape }}"
+            {% unless current_variant.available %}disabled{% endunless %}
+          >
+            {%- if current_variant.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </button>
+        {%- endform -%}
+      </product-form>
+
+      <a href="{{ product.url }}" class="link-underline" style="font-size:0.8125rem;">View full product details &rarr;</a>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view",
+  "settings": []
+}
+{% endschema %}

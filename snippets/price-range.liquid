@@ -1,0 +1,85 @@
+{%- liquid
+  assign max_price_amount = filter.range_max | divided_by: 100.0 | ceil
+  if max_price_amount < 1
+    assign max_price_amount = 100
+  endif
+
+  assign min_price_bound = 0
+  if results.products.size > 0
+    assign lowest_prod = results.products | sort: 'price_min' | first
+    if lowest_prod.price_min != blank
+      assign min_price_bound = lowest_prod.price_min | divided_by: 100.0 | floor
+    endif
+  endif
+  if min_price_bound >= max_price_amount
+    assign min_price_bound = 0
+  endif
+
+  assign min_val = min_price_bound
+  if filter.min_value.value != blank
+    assign min_val = filter.min_value.value | divided_by: 100.0 | floor
+  endif
+
+  assign max_val = max_price_amount
+  if filter.max_value.value != blank
+    assign max_val = filter.max_value.value | divided_by: 100.0 | ceil
+  endif
+
+  assign span = max_price_amount | minus: min_price_bound
+  if span < 1
+    assign span = 1
+  endif
+  assign min_pct = min_val | minus: min_price_bound | times: 100 | divided_by: span
+  assign max_pct = max_val | minus: min_price_bound | times: 100 | divided_by: span
+-%}
+
+<price-range class="price-range" style="--range-min:{{ min_pct }}%; --range-max:{{ max_pct }}%;" data-min="{{ min_price_bound }}" data-max="{{ max_price_amount }}">
+  <div class="price-range__slider">
+    <div class="price-range__fill"></div>
+    <input
+      type="range"
+      min="{{ min_price_bound }}"
+      max="{{ max_price_amount }}"
+      value="{{ min_val }}"
+      data-range-min
+      aria-label="{{ 'products.facets.from' | t }}"
+    >
+    <input
+      type="range"
+      min="{{ min_price_bound }}"
+      max="{{ max_price_amount }}"
+      value="{{ max_val }}"
+      data-range-max
+      aria-label="{{ 'products.facets.to' | t }}"
+    >
+  </div>
+
+  <div class="price-range__inputs">
+    <label style="font-size:0.75rem;">
+      <span>{{ 'products.facets.from' | t }} ({{ cart.currency.symbol }})</span>
+      <input
+        class="field__input"
+        name="{{ filter.min_value.param_name }}"
+        type="number"
+        min="{{ min_price_bound }}"
+        max="{{ max_price_amount }}"
+        placeholder="{{ min_price_bound }}"
+        {% if filter.min_value.value != blank %}value="{{ min_val }}"{% endif %}
+        data-price-min
+      >
+    </label>
+    <label style="font-size:0.75rem;">
+      <span>{{ 'products.facets.to' | t }} ({{ cart.currency.symbol }})</span>
+      <input
+        class="field__input"
+        name="{{ filter.max_value.param_name }}"
+        type="number"
+        min="{{ min_price_bound }}"
+        max="{{ max_price_amount }}"
+        placeholder="{{ max_price_amount }}"
+        {% if filter.max_value.value != blank %}value="{{ max_val }}"{% endif %}
+        data-price-max
+      >
+    </label>
+  </div>
+</price-range>

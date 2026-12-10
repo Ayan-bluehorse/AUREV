@@ -1,0 +1,173 @@
+{%- liquid
+  assign matched_block = blank
+  assign fallback_block = blank
+  assign link_title_down = link.title | downcase | strip
+  for block in blocks
+    if block.type == 'mega_menu'
+      assign target_down = block.settings.menu_item | downcase | strip
+      if target_down == link_title_down
+        assign matched_block = block
+        break
+      elsif target_down == blank and fallback_block == blank and link.links.size > 0
+        assign fallback_block = block
+      endif
+    endif
+  endfor
+  if matched_block == blank and fallback_block != blank
+    assign matched_block = fallback_block
+  endif
+  assign has_grandchildren = false
+  for child in link.links
+    if child.links.size > 0
+      assign has_grandchildren = true
+      break
+    endif
+  endfor
+  if matched_block != blank
+    assign mega_style = matched_block.settings.mega_style | default: 'columns'
+  elsif has_grandchildren
+    assign mega_style = 'columns'
+  else
+    assign mega_style = 'classic'
+  endif
+  assign has_promos = false
+  if matched_block != blank
+    if mega_style == 'editorial' or mega_style == 'shoppable' or mega_style == 'collection' or mega_style == 'visual'
+      assign has_promos = true
+    elsif matched_block.settings.promo_image != blank or matched_block.settings.promo_image_2 != blank or matched_block.settings.featured_collection != blank or matched_block.settings.featured_products != blank
+      assign has_promos = true
+    endif
+  endif
+-%}
+<li class="site-header__nav-item {% if mega_style == 'classic' %}site-header__nav-item--classic{% endif %}">
+  <a href="{{ link.url }}" class="site-header__nav-link link-underline">
+    <span>{{ link.title | escape }}</span>
+    {%- if matched_block != blank and matched_block.settings.badge_text != blank -%}
+      {%- assign badge_anim = matched_block.settings.badge_animation | default: 'none' -%}
+      <span
+        class="menu-badge menu-badge--{{ badge_anim }}"
+        style="{% if matched_block.settings.badge_bg_color != blank %}background:{{ matched_block.settings.badge_bg_color }};{% endif %}{% if matched_block.settings.badge_text_color != blank %}color:{{ matched_block.settings.badge_text_color }};{% endif %}"
+      >{{ matched_block.settings.badge_text | escape }}</span>
+    {%- endif -%}
+    {%- if link.links.size > 0 or matched_block != blank -%}
+      {% render 'icon', icon: 'chevron-down', size: 14 %}
+    {%- endif -%}
+  </a>
+
+  {%- if link.links.size > 0 or matched_block != blank -%}
+    <div class="mega-menu mega-menu--{{ mega_style }}" {% if matched_block != blank %}{{ matched_block.shopify_attributes }}{% endif %}>
+      <div class="{% unless mega_style == 'classic' %}page-width {% endunless %}mega-menu__inner {% unless has_promos %}mega-menu__inner--links-only{% endunless %}">
+        {%- if link.links.size > 0 -%}
+          <div class="mega-menu__links">
+            {%- for child in link.links -%}
+              <div class="mega-menu__col">
+                <a href="{{ child.url }}" class="mega-menu__heading">{{ child.title | escape }}</a>
+                {%- if child.links.size > 0 -%}
+                  <ul class="mega-menu__sublist">
+                    {%- for grand in child.links -%}
+                      <li><a href="{{ grand.url }}" class="mega-menu__sublink">{{ grand.title | escape }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if has_promos -%}
+          {%- if mega_style == 'shoppable' -%}
+            {%- assign shop_prods = matched_block.settings.featured_products -%}
+            {%- if shop_prods == blank -%}
+              {%- assign shop_prods = collections.all.products -%}
+            {%- endif -%}
+            <div class="mega-menu__promos">
+              {%- for prod in shop_prods limit: 2 -%}
+                <a href="{{ prod.url }}" class="mega-menu__promo-card">
+                  <div class="mega-menu__promo-media mega-menu__promo-media--portrait">
+                    {%- if prod.featured_media -%}
+                      {{ prod.featured_media | image_url: width: 520 | image_tag: loading: 'lazy', alt: prod.title | escape }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  </div>
+                  <div class="mega-menu__promo-caption">
+                    <span>{{ prod.title | escape }}</span>
+                    <span class="text-muted">{{ prod.price | money }}</span>
+                  </div>
+                </a>
+              {%- endfor -%}
+            </div>
+          {%- elsif mega_style == 'collection' or mega_style == 'visual' -%}
+            {%- assign feat_col = matched_block.settings.featured_collection -%}
+            <div class="mega-menu__promos">
+              {%- if feat_col != blank -%}
+                <a href="{{ feat_col.url }}" class="mega-menu__promo-card">
+                  <div class="mega-menu__promo-media">
+                    {%- if feat_col.featured_image -%}
+                      {{ feat_col.featured_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: feat_col.title | escape }}
+                    {%- else -%}
+                      {{ 'collection-1' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  </div>
+                  <div class="mega-menu__promo-caption">
+                    <span>{{ feat_col.title | escape }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </div>
+                </a>
+              {%- else -%}
+                {%- for col in collections limit: 2 -%}
+                  <a href="{{ col.url }}" class="mega-menu__promo-card">
+                    <div class="mega-menu__promo-media">
+                      {%- if col.featured_image -%}
+                        {{ col.featured_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: col.title | escape }}
+                      {%- else -%}
+                        {{ 'collection-1' | placeholder_svg_tag }}
+                      {%- endif -%}
+                    </div>
+                    <div class="mega-menu__promo-caption">
+                      <span>{{ col.title | escape }}</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </div>
+                  </a>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+          {%- else -%}
+            <div class="mega-menu__promos">
+              {%- if matched_block.settings.promo_image != blank or mega_style == 'editorial' -%}
+                <a href="{{ matched_block.settings.promo_link | default: link.url }}" class="mega-menu__promo-card">
+                  <div class="mega-menu__promo-media">
+                    {%- if matched_block.settings.promo_image != blank -%}
+                      {{ matched_block.settings.promo_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: matched_block.settings.promo_heading | default: link.title | escape }}
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  </div>
+                  <div class="mega-menu__promo-caption">
+                    <span>{{ matched_block.settings.promo_heading | default: 'Explore ' | append: link.title | escape }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </div>
+                </a>
+              {%- endif -%}
+              {%- if matched_block.settings.promo_image_2 != blank or mega_style == 'editorial' -%}
+                <a href="{{ matched_block.settings.promo_link_2 | default: link.url }}" class="mega-menu__promo-card">
+                  <div class="mega-menu__promo-media">
+                    {%- if matched_block.settings.promo_image_2 != blank -%}
+                      {{ matched_block.settings.promo_image_2 | image_url: width: 640 | image_tag: loading: 'lazy', alt: matched_block.settings.promo_heading_2 | default: link.title | escape }}
+                    {%- else -%}
+                      {{ 'lifestyle-2' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  </div>
+                  <div class="mega-menu__promo-caption">
+                    <span>{{ matched_block.settings.promo_heading_2 | default: 'New Arrivals' | escape }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </div>
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+</li>

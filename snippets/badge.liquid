@@ -1,0 +1,6 @@
+{%- if text != blank -%}
+  {%- assign b_style = style | default: settings.badge_style | default: 'solid-rect' -%}
+  <span class="product-card__badge badge--{{ b_style }} {{ class }}">
+    {{ text | escape }}
+  </span>
+{%- endif -%}

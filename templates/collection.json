@@ -1,0 +1,37 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "collection",
+      "settings": {
+        "banner_style": "overlay",
+        "banner_image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
+        "plp_style": "modern",
+        "filter_style": "horizontal",
+        "card_style_override": "commercial-bordered",
+        "image_ratio": "3 / 4",
+        "columns_desktop": "4",
+        "columns_mobile": "2",
+        "products_per_page": 16,
+        "pagination_style": "infinite",
+        "show_breadcrumbs": true,
+        "show_product_count": true,
+        "show_grid_switcher": true,
+        "padding_top": 48,
+        "padding_bottom": 64,
+        "color_scheme": ""
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,65 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-product-tabs>
+  <div class="page-width">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem;">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="h2" style="margin:0;">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      <div style="display:flex; gap:1rem;" role="tablist">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            role="tab"
+            class="button button--sm {% unless forloop.first %}button--secondary{% endunless %}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            data-tab-target="Tab-{{ section.id }}-{{ forloop.index }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ block.settings.title | default: block.settings.collection.title | default: 'Collection' | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- for block in section.blocks -%}
+      <div id="Tab-{{ section.id }}-{{ forloop.index }}" role="tabpanel" {% unless forloop.first %}hidden{% endunless %}>
+        <div class="grid grid--2-col grid--4-col-desktop">
+          {%- for product in block.settings.collection.products limit: section.settings.limit -%}
+            {% render 'product-card', card_product: product %}
+          {%- else -%}
+            {%- for i in (1..4) -%}
+              <div class="product-card">
+                <div class="product-card__media">{{ 'product-' | append: i | placeholder_svg_tag }}</div>
+                <h3 class="product-card__title">Aurev Garment {{ i }}</h3>
+                <div class="price">$195.00</div>
+              </div>
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product tabs",
+  "settings": [
+    { "type": "text", "id": "heading", "default": "Curated Edits", "label": "Heading" },
+    { "type": "range", "id": "limit", "min": 2, "max": 8, "step": 2, "default": 4, "label": "Products per tab" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Collection tab",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Tab label" },
+        { "type": "collection", "id": "collection", "label": "Collection" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Product tabs", "blocks": [{ "type": "tab", "settings": { "title": "New Arrivals" } }, { "type": "tab", "settings": { "title": "Essentials" } }] }
+  ]
+}
+{% endschema %}

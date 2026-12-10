@@ -1,0 +1,78 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}" data-animations="{{ settings.animations_enabled }}" data-animation-style="{{ settings.animation_style }}" data-button-style="{{ settings.button_style }}">
+  <head>
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    {%- unless settings.type_header_font.system? and settings.type_primary_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
+
+    {% render 'css-variables' %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'animations.css' | asset_url | stylesheet_tag }}
+
+    {% render 'meta-tags' %}
+    {% render 'structured-data' %}
+
+    {{ content_for_header }}
+
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+      window.theme = {
+        routes: {
+          root_url: '{{ routes.root_url }}',
+          cart_url: '{{ routes.cart_url }}',
+          cart_add_url: '{{ routes.cart_add_url }}',
+          cart_change_url: '{{ routes.cart_change_url }}',
+          cart_update_url: '{{ routes.cart_update_url }}',
+          predictive_search_url: '{{ routes.predictive_search_url }}'
+        },
+        cartStrings: {
+          error: 'There was an error while updating your bag.'
+        },
+        customerId: {{ customer.id | default: 'guest' | json }},
+        isLoggedIn: {% if customer %}true{% else %}false{% endif %},
+        loginUrl: '{{ routes.account_login_url }}',
+        wishlistRequireLogin: {{ settings.wishlist_require_login | default: true | json }},
+        currency: {{ cart.currency.iso_code | json }},
+        locale: {{ request.locale.iso_code | json }}
+      };
+    </script>
+    <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  </head>
+
+  <body class="color-scheme-1">
+    <a class="skip-to-content-link visually-hidden" href="#MainContent">
+      {{ 'accessibility.skip_to_text' | t }}
+    </a>
+    {% render 'a11y-announcer' %}
+
+    {%- if settings.cart_type != 'page' -%}
+      {%- render 'cart-drawer' -%}
+    {%- endif -%}
+    {%- if settings.show_quick_view -%}
+      {%- render 'quick-view-modal' -%}
+    {%- endif -%}
+    {%- if settings.enable_wishlist -%}
+      {%- render 'wishlist-drawer' -%}
+    {%- endif -%}
+    {%- if settings.newsletter_popup_enabled -%}
+      {%- render 'newsletter-popup' -%}
+    {%- endif -%}
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+    {%- unless request.page_type == 'product' -%}
+      {%- render 'mobile-quick-bar' -%}
+    {%- endunless -%}
+  </body>
+</html>

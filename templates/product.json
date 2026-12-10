@@ -1,0 +1,153 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "blocks": {
+        "vendor": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "sku": {
+          "type": "sku",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "chips-square"
+          }
+        },
+        "size_guide": {
+          "type": "size_guide",
+          "settings": {
+            "heading": "Size Guide",
+            "page": "",
+            "content": "<p>True to size. Take your normal size.</p>"
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "pickup_availability": {
+          "type": "pickup_availability",
+          "settings": {}
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "garment_specs": {
+          "type": "garment_specs",
+          "settings": {
+            "heading": "Atelier Specifications",
+            "label_1": "Fabric",
+            "value_1": "100% Organic Cotton",
+            "label_2": "Fit",
+            "value_2": "Relaxed Tailored",
+            "label_3": "Origin",
+            "value_3": "Crafted in Portugal",
+            "label_4": "Care",
+            "value_4": "Cold Wash / Line Dry"
+          }
+        },
+        "collapsible_care": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Materials & Care",
+            "content": "<p>100% organic cotton. Machine wash cold.</p>"
+          }
+        },
+        "complementary": {
+          "type": "complementary",
+          "settings": {
+            "heading": "Pairs well with",
+            "product_list_limit": 2
+          }
+        }
+      },
+      "block_order": [
+        "vendor",
+        "title",
+        "sku",
+        "price",
+        "variant_picker",
+        "size_guide",
+        "quantity_selector",
+        "buy_buttons",
+        "pickup_availability",
+        "description",
+        "garment_specs",
+        "collapsible_care",
+        "complementary"
+      ],
+      "settings": {
+        "media_type": "vertical-thumbs",
+        "grid_columns": "1",
+        "image_gap": 12,
+        "first_image_full": false,
+        "media_ratio": "natural",
+        "constrain_height": false,
+        "media_radius": 0,
+        "extend_to_edge": false,
+        "enable_zoom": true,
+        "video_looping": true,
+        "media_padding_top": 0,
+        "media_padding_bottom": 0,
+        "media_padding_left": 0,
+        "media_padding_right": 0,
+        "gallery_width": 55,
+        "centered_layout": false,
+        "enable_sticky_info": true,
+        "enable_sticky_atc": true,
+        "padding_top": 48,
+        "padding_bottom": 64,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "You May Also Like",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "color_scheme": ""
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "heading": "Recently Viewed",
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recommendations",
+    "recently_viewed"
+  ]
+}

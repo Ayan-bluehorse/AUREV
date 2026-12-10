@@ -1,0 +1,468 @@
+{%- liquid
+  assign word_count = article.content | strip_html | split: ' ' | size
+  assign read_minutes = word_count | divided_by: 180
+  if read_minutes < 1
+    assign read_minutes = 1
+  endif
+  assign share_url = shop.url | append: article.url | url_encode
+  assign share_title = article.title | url_encode
+-%}
+
+<article class="section-spacing color-{{ section.settings.color_scheme }} color-section aurev-article-section">
+  <div class="page-width">
+    {%- if section.settings.show_back_link -%}
+      <div class="aurev-article-topbar">
+        <a href="{{ blog.url }}" class="aurev-article-back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to {{ blog.title | escape }}</span>
+        </a>
+      </div>
+    {%- endif -%}
+
+    <header class="aurev-article-header">
+      {%- if section.settings.show_tag_badge and article.tags.size > 0 -%}
+        <div class="aurev-article-header__tags">
+          <a href="{{ blog.url }}/tagged/{{ article.tags.first | handle }}" class="aurev-article-card__tag aurev-article-card__tag--static">
+            {{ article.tags.first | escape }}
+          </a>
+        </div>
+      {%- endif -%}
+
+      <h1 class="aurev-article-header__title">{{ article.title | escape }}</h1>
+
+      {%- if section.settings.show_author or section.settings.show_date or section.settings.show_reading_time -%}
+        <div class="aurev-article-header__meta">
+          {%- if section.settings.show_author and article.author != blank -%}
+            <span class="aurev-article-card__meta-item">
+              <span>By {{ article.author | escape }}</span>
+            </span>
+          {%- endif -%}
+
+          {%- if section.settings.show_author and article.author != blank and section.settings.show_date -%}
+            <span class="aurev-article-card__meta-sep" aria-hidden="true"></span>
+          {%- endif -%}
+
+          {%- if section.settings.show_date -%}
+            <span class="aurev-article-card__meta-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>{{ article.published_at | time_tag: format: 'date' }}</span>
+            </span>
+          {%- endif -%}
+
+          {%- if section.settings.show_reading_time -%}
+            {%- if section.settings.show_date or section.settings.show_author -%}
+              <span class="aurev-article-card__meta-sep" aria-hidden="true"></span>
+            {%- endif -%}
+            <span class="aurev-article-card__meta-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>{{ read_minutes }} min read</span>
+            </span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- if section.settings.show_featured_image and article.image -%}
+      <div class="aurev-article-hero">
+        {% render 'responsive-image',
+          image: article.image,
+          loading: 'eager',
+          sizes: '(min-width: 1100px) 1040px, 94vw',
+          alt: article.title
+        %}
+      </div>
+    {%- endif -%}
+
+    {%- liquid
+      assign related_count = 0
+      assign has_sidebar = false
+    -%}
+    {%- if section.settings.show_related -%}
+      {%- capture related_sidebar_cards -%}
+        {%- for other in blog.articles -%}
+          {%- if other.id != article.id and related_count < 4 -%}
+            {%- assign related_count = related_count | plus: 1 -%}
+            {%- assign other_words = other.content | strip_html | split: ' ' | size -%}
+            {%- assign other_read = other_words | divided_by: 180 -%}
+            {%- if other_read < 1 -%}{%- assign other_read = 1 -%}{%- endif -%}
+            <a href="{{ other.url }}" class="aurev-sidebar-article">
+              {%- if other.image -%}
+                <div class="aurev-sidebar-article__thumb">
+                  {% render 'responsive-image',
+                    image: other.image,
+                    loading: 'lazy',
+                    sizes: '180px',
+                    alt: other.title
+                  %}
+                </div>
+              {%- endif -%}
+              <div class="aurev-sidebar-article__info">
+                {%- if other.tags.size > 0 -%}
+                  <span class="aurev-sidebar-article__tag">{{ other.tags.first | escape }}</span>
+                {%- endif -%}
+                <h3 class="aurev-sidebar-article__title">{{ other.title | escape }}</h3>
+                <span class="aurev-sidebar-article__meta">{{ other.published_at | date: '%b %-d, %Y' }} &middot; {{ other_read }} min read</span>
+              </div>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if related_count > 0 -%}
+        {%- assign has_sidebar = true -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="aurev-article-layout{% if has_sidebar %} aurev-article-layout--with-sidebar{% endif %}">
+      <div class="aurev-article-main">
+        <div class="aurev-article-body rte">
+          {{ article.content }}
+        </div>
+
+        {%- assign story_pieces = section.blocks | where: 'type', 'featured_piece' -%}
+        {%- if story_pieces.size > 0 -%}
+          <section class="aurev-article-shop">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.15rem;">
+              <span class="aurev-eyebrow">Featured in This Story</span>
+              <span class="text-muted" style="font-size:0.75rem; font-variant-numeric:tabular-nums;">{{ story_pieces.size }} Pieces</span>
+            </div>
+            <div class="grid grid--1-col grid--2-col-desktop" style="gap:1rem;">
+              {%- for block in story_pieces -%}
+                {%- assign piece = block.settings.product -%}
+                {%- if piece != blank -%}
+                  {%- assign pv = piece.selected_or_first_available_variant -%}
+                  <div class="aurev-story-piece" {{ block.shopify_attributes }}>
+                    <a href="{{ piece.url }}" class="aurev-story-piece__thumb">
+                      {%- if piece.featured_media -%}
+                        {% render 'responsive-image', image: piece.featured_media, loading: 'lazy', sizes: '160px', alt: piece.title %}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag }}
+                      {%- endif -%}
+                    </a>
+                    <div style="display:flex; flex-direction:column; gap:0.3rem; min-width:0;">
+                      <a href="{{ piece.url }}" style="font-family:var(--font-heading--family); font-size:1rem; text-decoration:none; font-weight:500;">{{ piece.title | escape }}</a>
+                      <div class="price" style="font-size:0.85rem;">{{ pv.price | money }}</div>
+                      <product-form style="margin-top:auto;">
+                        {%- form 'product', piece -%}
+                          <input type="hidden" name="id" value="{{ pv.id }}">
+                          <button type="submit" class="aurev-lookbook__add" {% unless pv.available %}disabled{% endunless %}>
+                            {%- if pv.available -%}Add to Bag{%- else -%}Sold Out{%- endif -%}
+                          </button>
+                        {%- endform -%}
+                      </product-form>
+                    </div>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </section>
+        {%- endif -%}
+
+    {%- if section.settings.show_tags or section.settings.show_share -%}
+      <footer class="aurev-article-footer">
+        {%- if section.settings.show_tags and article.tags.size > 0 -%}
+          <div class="aurev-article-tags">
+            <span class="aurev-article-tags__label">Topics:</span>
+            {%- for tag in article.tags -%}
+              <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="aurev-blog-filter">{{ tag | escape }}</a>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.show_share -%}
+          <div class="aurev-article-share" data-article-share>
+            <button
+              type="button"
+              class="aurev-article-share__btn"
+              aria-expanded="false"
+              aria-haspopup="true"
+              data-share-trigger
+              data-share-title="{{ article.title | escape }}"
+              data-share-url="{{ shop.url }}{{ article.url }}"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Share Article</span>
+            </button>
+
+            <div class="aurev-share-menu" role="menu" hidden>
+              <a href="https://wa.me/?text={{ share_title }}%20{{ share_url }}" target="_blank" rel="noopener noreferrer" class="aurev-share-menu__item" role="menuitem">WhatsApp</a>
+              <a href="https://twitter.com/intent/tweet?text={{ share_title }}&url={{ share_url }}" target="_blank" rel="noopener noreferrer" class="aurev-share-menu__item" role="menuitem">X (Twitter)</a>
+              <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" target="_blank" rel="noopener noreferrer" class="aurev-share-menu__item" role="menuitem">Facebook</a>
+              <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url }}" target="_blank" rel="noopener noreferrer" class="aurev-share-menu__item" role="menuitem">LinkedIn</a>
+              <a href="mailto:?subject={{ share_title }}&body={{ share_url }}" class="aurev-share-menu__item" role="menuitem">Email</a>
+              <button type="button" class="aurev-share-menu__item" data-share-copy role="menuitem">Copy Link</button>
+            </div>
+          </div>
+        {%- endif -%}
+      </footer>
+    {%- endif -%}
+
+    {%- if section.settings.show_article_nav -%}
+      {%- if blog.previous_article or blog.next_article -%}
+        <nav class="aurev-article-nav" aria-label="Article navigation">
+          <div>
+            {%- if blog.previous_article -%}
+              <a href="{{ blog.previous_article.url }}" class="aurev-article-nav__card">
+                <span class="aurev-article-nav__dir">&larr; Previous Story</span>
+                <span class="aurev-article-nav__title">{{ blog.previous_article.title | escape }}</span>
+              </a>
+            {%- endif -%}
+          </div>
+          <div>
+            {%- if blog.next_article -%}
+              <a href="{{ blog.next_article.url }}" class="aurev-article-nav__card aurev-article-nav__card--next">
+                <span class="aurev-article-nav__dir">Next Story &rarr;</span>
+                <span class="aurev-article-nav__title">{{ blog.next_article.title | escape }}</span>
+              </a>
+            {%- endif -%}
+          </div>
+        </nav>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if blog.comments_enabled? -%}
+      <section class="aurev-article-comments" id="comments">
+        <h2 class="aurev-article-comments__heading">
+          {{ 'blog.article_comments' | t }} ({{ article.comments_count }})
+        </h2>
+
+        {%- paginate article.comments by 10 -%}
+          {%- if article.comments.size > 0 -%}
+            <div class="aurev-comments-list">
+              {%- for comment in article.comments -%}
+                <div class="aurev-comment-card">
+                  <div class="aurev-comment-card__meta">
+                    <strong>{{ comment.author | escape }}</strong>
+                    <span>{{ comment.created_at | time_tag: format: 'date' }}</span>
+                  </div>
+                  <div class="aurev-comment-card__body">{{ comment.content }}</div>
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if paginate.pages > 1 -%}
+            <div class="aurev-pagination">
+              {{ paginate | default_pagination: anchor: 'comments' }}
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+
+        {%- form 'new_comment', article, class: 'aurev-comment-form' -%}
+          <h3 class="aurev-comment-form__title">{{ 'blog.comment_form_title' | t }}</h3>
+
+          {%- if form.posted_successfully? -%}
+            <p class="aurev-comment-form__status is-success">
+              {%- if blog.moderated? -%}
+                Your comment was posted and is awaiting moderation.
+              {%- else -%}
+                Your comment has been published.
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+
+          {%- if form.errors -%}
+            <div class="aurev-comment-form__status is-error">
+              {{ form.errors | default_errors }}
+            </div>
+          {%- endif -%}
+
+          <div class="aurev-comment-form__row">
+            <div class="aurev-comment-form__field">
+              <label for="CommentAuthor">{{ 'blog.comment_form_name' | t }}</label>
+              <input type="text" name="comment[author]" id="CommentAuthor" value="{{ form.author | escape }}" required>
+            </div>
+            <div class="aurev-comment-form__field">
+              <label for="CommentEmail">{{ 'blog.comment_form_email' | t }}</label>
+              <input type="email" name="comment[email]" id="CommentEmail" value="{{ form.email | escape }}" required>
+            </div>
+          </div>
+
+          <div class="aurev-comment-form__field">
+            <label for="CommentBody">{{ 'blog.comment_form_body' | t }}</label>
+            <textarea name="comment[body]" id="CommentBody" rows="5" required>{{ form.body }}</textarea>
+          </div>
+
+          <button type="submit" class="aurev-article-card__cta">
+            {{ 'blog.comment_form_submit' | t }}
+          </button>
+        {%- endform -%}
+      </section>
+    {%- endif -%}
+      </div>
+
+      {%- if has_sidebar -%}
+        <aside class="aurev-article-sidebar" aria-label="Related articles">
+          <div class="aurev-article-sidebar__inner">
+            <div class="aurev-article-sidebar__head">
+              <h2 class="aurev-article-sidebar__heading">{{ section.settings.related_heading | default: 'More from the Journal' | escape }}</h2>
+              <a href="{{ blog.url }}" class="link-underline" style="font-size:0.8125rem;">View all</a>
+            </div>
+            <div class="aurev-article-sidebar__list">
+              {{ related_sidebar_cards }}
+            </div>
+          </div>
+        </aside>
+      {%- endif -%}
+    </div>
+  </div>
+</article>
+
+<script>
+  (() => {
+    const shareWrap = document.querySelector('[data-article-share]');
+    if (!shareWrap) return;
+    const trigger = shareWrap.querySelector('[data-share-trigger]');
+    const menu = shareWrap.querySelector('.aurev-share-menu');
+    const copyBtn = shareWrap.querySelector('[data-share-copy]');
+    if (!trigger || !menu) return;
+
+    const closeMenu = () => {
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const url = trigger.getAttribute('data-share-url') || window.location.href;
+      const title = trigger.getAttribute('data-share-title') || document.title;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile && navigator.share) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const nextOpen = menu.hidden;
+      menu.hidden = !nextOpen;
+      trigger.setAttribute('aria-expanded', String(nextOpen));
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const url = trigger.getAttribute('data-share-url') || window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            closeMenu();
+          }, 1200);
+        } catch (err) {}
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!shareWrap.contains(e.target)) closeMenu();
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "t:general.article",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_back_link",
+      "label": "Show back to blog link",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag_badge",
+      "label": "Show category pill",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author name",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading_time",
+      "label": "Show reading time",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_featured_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show article topics/tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share",
+      "label": "Show share button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_article_nav",
+      "label": "Show previous / next navigation",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_related",
+      "label": "Show related stories",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "related_heading",
+      "label": "Related stories heading",
+      "default": "More from the Journal"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "featured_piece",
+      "name": "Shoppable story piece",
+      "limit": 4,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

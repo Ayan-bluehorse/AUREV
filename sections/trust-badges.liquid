@@ -1,0 +1,56 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" style="border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border);">
+  <div class="page-width">
+    <div class="grid grid--2-col grid--4-col-desktop">
+      {%- for block in section.blocks -%}
+        <div {{ block.shopify_attributes }} style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:0.65rem;">
+          {% render 'icon', icon: block.settings.icon, size: 24 %}
+          <h3 class="h3" style="margin:0; font-size:0.9375rem;">{{ block.settings.title | escape }}</h3>
+          <p class="text-muted" style="margin:0; font-size:0.8125rem;">{{ block.settings.text | escape }}</p>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Trust badges",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "refresh", "label": "Returns" },
+            { "value": "shield-check", "label": "Secure payment" },
+            { "value": "package", "label": "Package" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "default": "Complimentary Shipping", "label": "Title" },
+        { "type": "text", "id": "text", "default": "On all orders over $150", "label": "Description" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust badges",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "truck", "title": "Complimentary Shipping" } },
+        { "type": "badge", "settings": { "icon": "refresh", "title": "30-Day Returns" } },
+        { "type": "badge", "settings": { "icon": "shield-check", "title": "Secure Checkout" } },
+        { "type": "badge", "settings": { "icon": "package", "title": "Plastic-Free Packaging" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

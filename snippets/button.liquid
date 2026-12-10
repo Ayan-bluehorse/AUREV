@@ -1,0 +1,19 @@
+{%- liquid
+  assign btn_style = style | default: settings.button_style | default: 'solid-square'
+  assign btn_size = size | default: settings.button_size | default: 'md'
+-%}
+{%- if url != blank -%}
+  <a href="{{ url }}" class="button button--{{ btn_style }} button--{{ btn_size }} {{ class }}">
+    <span>{{ label | escape }}</span>
+    {%- if show_arrow or btn_style == 'arrow-btn' -%}
+      {% render 'icon', icon: 'arrow-right', size: 16 %}
+    {%- endif -%}
+  </a>
+{%- else -%}
+  <button type="{{ type | default: 'button' }}" class="button button--{{ btn_style }} button--{{ btn_size }} {{ class }}" {% if disabled %}disabled{% endif %}>
+    <span>{{ label | escape }}</span>
+    {%- if show_arrow or btn_style == 'arrow-btn' -%}
+      {% render 'icon', icon: 'arrow-right', size: 16 %}
+    {%- endif -%}
+  </button>
+{%- endif -%}

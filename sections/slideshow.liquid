@@ -1,0 +1,272 @@
+{%- liquid
+  assign banner_size = section.settings.banner_size | default: 'custom'
+  assign mobile_size = section.settings.mobile_banner_size | default: 'same'
+  if mobile_size == 'same'
+    assign mobile_size = banner_size
+  endif
+
+  assign img_pos = section.settings.image_position | default: 'top'
+  assign m_img_pos = section.settings.mobile_image_position | default: 'top'
+
+  assign desktop_mode = 'sized'
+  assign height_desktop = section.settings.height | append: 'vh'
+  case banner_size
+    when 'adapt'
+      assign desktop_mode = 'adapt'
+    when 'small'
+      assign height_desktop = '45dvh'
+    when 'medium'
+      assign height_desktop = '65dvh'
+    when 'large'
+      assign height_desktop = '85dvh'
+    when 'fullscreen'
+      assign height_desktop = '95dvh'
+  endcase
+
+  assign mobile_mode = 'sized'
+  assign height_mobile = section.settings.mobile_height | default: 65 | append: 'dvh'
+  case mobile_size
+    when 'adapt'
+      assign mobile_mode = 'adapt'
+    when 'small'
+      assign height_mobile = '45dvh'
+    when 'medium'
+      assign height_mobile = '60dvh'
+    when 'large'
+      assign height_mobile = '75dvh'
+    when 'fullscreen'
+      assign height_mobile = '85dvh'
+  endcase
+
+  assign pos_class = 'slideshow__media--pos-' | append: img_pos
+  assign m_pos_class = 'slideshow__media--m-pos-' | append: m_img_pos
+  assign desktop_img_class = 'hero-editorial__media slideshow__media--desktop ' | append: pos_class
+  assign mobile_img_class = 'hero-editorial__media slideshow__media--mobile ' | append: m_pos_class
+  assign single_img_class = 'hero-editorial__media ' | append: pos_class | append: ' ' | append: m_pos_class
+-%}
+<section class="full-width color-{{ section.settings.color_scheme }} color-section" data-section-id="{{ section.id }}">
+  <div
+    class="slideshow slideshow--desktop-{{ desktop_mode }} slideshow--mobile-{{ mobile_mode }}"
+    data-slideshow
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+    style="position:relative; overflow:hidden; --slide-height-desktop:{{ height_desktop }}; --slide-height-mobile:{{ height_mobile }};"
+  >
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign slide_alt = block.settings.heading | default: shop.name
+        assign slide_loading = 'lazy'
+        if forloop.first
+          assign slide_loading = 'eager'
+        endif
+        assign v_pos = block.settings.content_vertical | default: 'bottom'
+        assign h_pos = block.settings.content_horizontal | default: 'left'
+        assign mv_pos = block.settings.mobile_content_vertical | default: 'inherit'
+        if mv_pos == 'inherit' or mv_pos == blank
+          assign mv_pos = v_pos
+        endif
+        assign mh_pos = block.settings.mobile_content_horizontal | default: 'inherit'
+        if mh_pos == 'inherit' or mh_pos == blank
+          assign mh_pos = h_pos
+        endif
+        assign btn_style = block.settings.button_style
+        if btn_style == 'inherit' or btn_style == blank
+          assign btn_style = settings.button_style
+        endif
+        assign overlay_alpha = block.settings.overlay_opacity | default: 40 | divided_by: 100.0
+      -%}
+      <div class="slideshow__slide slideshow__slide--v-desktop-{{ v_pos }} slideshow__slide--v-mobile-{{ mv_pos }} {% if forloop.first %}is-active{% endif %}" {{ block.shopify_attributes }} {% unless forloop.first %}hidden{% endunless %}>
+        {%- if block.settings.mobile_image != blank -%}
+          {% render 'responsive-image', image: block.settings.image, class: desktop_img_class, loading: slide_loading, sizes: '100vw', max_width: 2400, alt: slide_alt, placeholder: 'lifestyle-1' %}
+          {% render 'responsive-image', image: block.settings.mobile_image, class: mobile_img_class, loading: slide_loading, sizes: '100vw', alt: slide_alt, placeholder: 'lifestyle-1' %}
+        {%- else -%}
+          {% render 'responsive-image', image: block.settings.image, class: single_img_class, loading: slide_loading, sizes: '100vw', max_width: 2400, alt: slide_alt, placeholder: 'lifestyle-1' %}
+        {%- endif -%}
+
+        <div class="hero-editorial__overlay" aria-hidden="true" style="background:rgba(0,0,0,{{ overlay_alpha }});"></div>
+
+        <div class="page-width slideshow__content slideshow__content--h-desktop-{{ h_pos }} slideshow__content--h-mobile-{{ mh_pos }}" style="width:100%; z-index:2; padding-top:3.5rem; padding-bottom:4.5rem; color:#FAF8F5; display:flex;">
+          <div style="max-width:36rem;">
+            {%- if block.settings.heading != blank -%}<h2 class="h1">{{ block.settings.heading | escape }}</h2>{%- endif -%}
+            {%- if block.settings.subheading != blank -%}<p style="margin-bottom:1.5rem;">{{ block.settings.subheading | escape }}</p>{%- endif -%}
+            {%- if block.settings.button_label != blank -%}
+              {%- assign btn_url = block.settings.button_link | default: routes.all_products_collection_url -%}
+              {% render 'button', label: block.settings.button_label, url: btn_url, style: btn_style %}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+
+    {%- if section.blocks.size > 1 -%}
+      <div class="slideshow__dots slideshow__dots--aligned" role="tablist" aria-label="Slides">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            class="slideshow__dot {% if forloop.first %}is-active{% endif %}"
+            data-slide-dot="{{ forloop.index0 }}"
+            aria-label="Go to slide {{ forloop.index }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+
+      <div class="slideshow__arrows--aligned">
+        <button type="button" class="icon-btn" data-slide-prev aria-label="Previous slide" style="background:rgba(0,0,0,0.45); color:#fff;">
+          {% render 'icon', icon: 'chevron-left', size: 18 %}
+        </button>
+        <button type="button" class="icon-btn" data-slide-next aria-label="Next slide" style="background:rgba(0,0,0,0.45); color:#fff;">
+          {% render 'icon', icon: 'chevron-right', size: 18 %}
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Slideshow",
+  "settings": [
+    {
+      "type": "select",
+      "id": "banner_size",
+      "label": "Banner size",
+      "options": [
+        { "value": "custom", "label": "Custom height (use slider below)" },
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "fullscreen", "label": "Full screen" }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image focal position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "top"
+    },
+    { "type": "range", "id": "height", "min": 45, "max": 95, "step": 5, "default": 75, "unit": "vh", "label": "Desktop custom height" },
+    {
+      "type": "select",
+      "id": "mobile_banner_size",
+      "label": "Mobile banner size",
+      "options": [
+        { "value": "same", "label": "Same as desktop" },
+        { "value": "custom", "label": "Mobile custom height" },
+        { "value": "adapt", "label": "Adapt to image" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "fullscreen", "label": "Full screen" }
+      ],
+      "default": "same"
+    },
+    { "type": "range", "id": "mobile_height", "min": 40, "max": 90, "step": 5, "default": 65, "unit": "vh", "label": "Mobile custom height" },
+    {
+      "type": "select",
+      "id": "mobile_image_position",
+      "label": "Mobile image focal position",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "top"
+    },
+    { "type": "checkbox", "id": "autoplay", "default": true, "label": "Auto-rotate slides" },
+    { "type": "range", "id": "autoplay_speed", "min": 3, "max": 10, "step": 1, "default": 5, "unit": "s", "label": "Change slides every" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Desktop image" },
+        { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+        { "type": "range", "id": "overlay_opacity", "min": 0, "max": 80, "step": 10, "default": 40, "unit": "%", "label": "Image overlay darkness" },
+        { "type": "text", "id": "heading", "default": "Editorial Campaign", "label": "Heading" },
+        { "type": "text", "id": "subheading", "default": "Crafted in natural fibers.", "label": "Subheading" },
+        {
+          "type": "select",
+          "id": "content_vertical",
+          "label": "Vertical position",
+          "options": [
+            { "value": "top", "label": "Top" },
+            { "value": "middle", "label": "Center" },
+            { "value": "bottom", "label": "Bottom" }
+          ],
+          "default": "bottom"
+        },
+        {
+          "type": "select",
+          "id": "content_horizontal",
+          "label": "Desktop horizontal alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "select",
+          "id": "mobile_content_vertical",
+          "label": "Mobile vertical position",
+          "options": [
+            { "value": "inherit", "label": "Same as desktop" },
+            { "value": "top", "label": "Top" },
+            { "value": "middle", "label": "Center" },
+            { "value": "bottom", "label": "Bottom" }
+          ],
+          "default": "inherit"
+        },
+        {
+          "type": "select",
+          "id": "mobile_content_horizontal",
+          "label": "Mobile horizontal alignment",
+          "options": [
+            { "value": "inherit", "label": "Same as desktop" },
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "inherit"
+        },
+        { "type": "text", "id": "button_label", "default": "Explore", "label": "Button label" },
+        { "type": "url", "id": "button_link", "label": "Button link" },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "options": [
+            { "value": "inherit", "label": "Use global setting" },
+            { "value": "solid-square", "label": "Solid square" },
+            { "value": "outline-square", "label": "Outline square" },
+            { "value": "rounded", "label": "Rounded" },
+            { "value": "pill", "label": "Pill" },
+            { "value": "underline-link", "label": "Underlined link" },
+            { "value": "arrow-btn", "label": "Button with arrow" }
+          ],
+          "default": "inherit"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slideshow",
+      "blocks": [
+        { "type": "slide", "settings": { "heading": "Autumn / Winter" } },
+        { "type": "slide", "settings": { "heading": "New Silhouettes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

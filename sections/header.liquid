@@ -1,0 +1,442 @@
+<script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign header_style = section.settings.header_style | default: 'inline'
+  assign sticky_mode = section.settings.sticky_mode | default: 'always'
+  assign is_transparent = false
+  if header_style == 'transparent'
+    if request.page_type == 'index' or request.page_type == 'collection'
+      assign is_transparent = true
+    endif
+  endif
+  assign active_logo = settings.logo
+  if is_transparent and settings.logo_transparent != blank
+    assign active_logo = settings.logo_transparent
+  endif
+-%}
+
+<header
+  id="SiteHeader-{{ section.id }}"
+  class="full-width site-header {% if sticky_mode != 'none' %}site-header--sticky{% endif %} {% if sticky_mode == 'scroll-up' %}site-header--scroll-up{% endif %} {% if is_transparent %}site-header--transparent{% endif %} color-{{ section.settings.color_scheme }} color-section"
+  data-sticky-mode="{{ sticky_mode }}"
+  style="--header-height: {{ section.settings.header_height }}px;"
+>
+  <div class="page-width site-header__bar site-header__bar--{{ header_style }}">
+    {%- comment -%} Left Zone {%- endcomment -%}
+    <div class="site-header__left">
+      <button
+        type="button"
+        class="icon-btn site-header__mobile-btn {% if header_style == 'drawer' %}is-always-visible{% endif %}"
+        data-open-target="MobileNavDrawer"
+        aria-label="{{ 'accessibility.menu' | t }}"
+      >
+        {% render 'icon', icon: 'menu', size: 22 %}
+      </button>
+
+      {%- if header_style == 'inline' or header_style == 'search_focused' -%}
+        <a href="{{ routes.root_url }}" class="site-header__logo">
+          {%- if active_logo != blank -%}
+            {{ active_logo | image_url: width: 400 | image_tag: width: settings.logo_width, alt: shop.name }}
+          {%- else -%}
+            <span>{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+      {%- elsif header_style == 'split' or header_style == 'transparent' -%}
+        <nav aria-label="Primary navigation">
+          <ul class="site-header__nav site-header__nav--desktop">
+            {%- for link in section.settings.menu.links -%}
+              {%- if header_style == 'split' and forloop.index > 3 -%}{%- break -%}{%- endif -%}
+              {%- render 'header-nav-item', link: link, blocks: section.blocks -%}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- elsif header_style == 'double_row' -%}
+        {% render 'localization-selector', id_prefix: 'HeaderDesktop' %}
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Center Zone {%- endcomment -%}
+    <div class="site-header__center">
+      {%- if header_style == 'inline' -%}
+        <nav aria-label="Primary navigation">
+          <ul class="site-header__nav site-header__nav--desktop">
+            {%- for link in section.settings.menu.links -%}
+              {%- render 'header-nav-item', link: link, blocks: section.blocks -%}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- elsif header_style == 'search_focused' -%}
+        <div class="site-header__expanded-search">
+          {%- if settings.predictive_search_enabled -%}<predictive-search>{%- endif -%}
+            <form action="{{ routes.search_url }}" method="get" role="search" style="display:flex; align-items:center; border:1px solid var(--color-border); padding:0 0.75rem;">
+              {% render 'icon', icon: 'search', size: 18 %}
+              <label class="visually-hidden" for="HeaderInlineSearch">{{ 'search.title' | t }}</label>
+              <input id="HeaderInlineSearch" class="field__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'search.placeholder' | t }}" autocomplete="off" style="border:0;">
+            </form>
+            <div data-predictive-search-results hidden class="site-header__inline-results"></div>
+          {%- if settings.predictive_search_enabled -%}</predictive-search>{%- endif -%}
+        </div>
+      {%- else -%}
+        <a href="{{ routes.root_url }}" class="site-header__logo">
+          {%- if active_logo != blank -%}
+            {{ active_logo | image_url: width: 400 | image_tag: width: settings.logo_width, alt: shop.name }}
+          {%- else -%}
+            <span>{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Right Zone {%- endcomment -%}
+    <div class="site-header__actions">
+      {%- if header_style == 'split' -%}
+        <nav aria-label="Secondary navigation">
+          <ul class="site-header__nav site-header__nav--desktop">
+            {%- for link in section.settings.menu.links offset: 3 -%}
+              {%- render 'header-nav-item', link: link, blocks: section.blocks -%}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      {%- unless header_style == 'search_focused' -%}
+        <button type="button" class="icon-btn" data-open-target="SearchOverlay" aria-label="{{ 'accessibility.search' | t }}">
+          {% render 'icon', icon: 'search', size: 20 %}
+        </button>
+      {%- endunless -%}
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="icon-btn" aria-label="{{ 'accessibility.account' | t }}">
+          {% render 'icon', icon: 'user', size: 20 %}
+        </a>
+      {%- endif -%}
+
+      {%- if settings.enable_wishlist -%}
+        <button type="button" class="icon-btn" data-open-target="WishlistDrawer" aria-label="Wishlist">
+          {% render 'icon', icon: 'heart', size: 20 %}
+          <span class="site-header__cart-count" data-wishlist-badge hidden>0</span>
+        </button>
+      {%- endif -%}
+
+      <a
+        href="{{ routes.cart_url }}"
+        class="icon-btn"
+        {% if settings.cart_type == 'drawer' %}data-open-cart-drawer{% endif %}
+        aria-label="{{ 'accessibility.cart' | t }}"
+      >
+        {% render 'icon', icon: 'bag', size: 20 %}
+        {%- if cart.item_count > 0 -%}
+          <span class="site-header__cart-count">{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+
+  {%- if header_style == 'centered_below' or header_style == 'double_row' or header_style == 'search_focused' -%}
+    <div class="page-width site-header__bottom-nav">
+      <nav aria-label="Primary navigation">
+        <ul class="site-header__nav site-header__nav--desktop" style="justify-content:center;">
+          {%- for link in section.settings.menu.links -%}
+            {%- render 'header-nav-item', link: link, blocks: section.blocks -%}
+          {%- endfor -%}
+        </ul>
+      </nav>
+    </div>
+  {%- endif -%}
+</header>
+
+{%- comment -%} Mobile Navigation (4 styles: left-drawer, fullscreen, drilldown, accordion) {%- endcomment -%}
+{%- assign mobile_style = section.settings.mobile_menu_style | default: 'left-drawer' -%}
+<div id="MobileNavDrawer" class="drawer drawer--left mobile-nav--{{ mobile_style }}" role="dialog" aria-modal="true" aria-label="{{ 'accessibility.menu' | t }}" hidden>
+  <div class="drawer__panel" {% if mobile_style == 'fullscreen' %}style="max-width:100%;"{% endif %}>
+    <div class="drawer__header">
+      <a href="{{ routes.root_url }}" class="site-header__logo" style="text-decoration:none;">
+        {%- if settings.logo != blank -%}
+          {{ settings.logo | image_url: width: 320 | image_tag: width: settings.logo_width_mobile, alt: shop.name }}
+        {%- else -%}
+          <span style="font-family:var(--font-heading--family); font-size:1.25rem;">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+      <button type="button" class="icon-btn" data-close-target="MobileNavDrawer" aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 22 %}
+      </button>
+    </div>
+    <nav aria-label="Mobile navigation" style="margin-top:1.25rem; flex:1;">
+      <ul style="list-style:none; margin:0; padding:0; display:grid; gap:0.75rem;">
+        {%- for link in section.settings.menu.links -%}
+          <li style="border-bottom:1px solid var(--color-border); padding-bottom:0.75rem;">
+            {%- if link.links.size > 0 -%}
+              <details class="mobile-nav__details">
+                <summary class="mobile-nav__summary">
+                  <span>{{ link.title | escape }}</span>
+                  {% render 'icon', icon: 'chevron-down', size: 16 %}
+                </summary>
+                <ul class="mobile-nav__sublist">
+                  {%- for child in link.links -%}
+                    <li>
+                      {%- if child.links.size > 0 -%}
+                        <details class="mobile-nav__details">
+                          <summary class="mobile-nav__summary mobile-nav__summary--sub">
+                            <span>{{ child.title | escape }}</span>
+                            {% render 'icon', icon: 'chevron-down', size: 14 %}
+                          </summary>
+                          <ul class="mobile-nav__sublist mobile-nav__sublist--grand">
+                            {%- for grand in child.links -%}
+                              <li><a href="{{ grand.url }}" class="mobile-nav__link">{{ grand.title | escape }}</a></li>
+                            {%- endfor -%}
+                          </ul>
+                        </details>
+                      {%- else -%}
+                        <a href="{{ child.url }}" class="mobile-nav__link">{{ child.title | escape }}</a>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}" style="text-decoration:none; font-size:1rem; display:block;">{{ link.title | escape }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+    <div style="padding-top:1rem; border-top:1px solid var(--color-border);">
+      {% render 'localization-selector', id_prefix: 'HeaderMobile' %}
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Search Overlay (top-dropdown, fullscreen, right-drawer, left-drawer) {%- endcomment -%}
+{%- assign search_style = section.settings.search_style | default: 'top-dropdown' -%}
+{%- assign trending_col = section.settings.trending_collection | default: collections.all -%}
+{%- assign popular_list = section.settings.popular_searches | split: ',' -%}
+<div id="SearchOverlay" class="search-overlay search-overlay--{{ search_style }}" role="dialog" aria-modal="true" aria-label="{{ 'accessibility.search' | t }}" hidden>
+  <div class="search-overlay__container">
+    <div class="search-overlay__header">
+      <h2 class="h2" style="margin:0;">{{ 'search.title' | t }}</h2>
+      <button type="button" class="icon-btn" data-close-target="SearchOverlay" aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 22 %}
+      </button>
+    </div>
+    {%- if settings.predictive_search_enabled -%}<predictive-search data-popular-terms="{{ section.settings.popular_searches | escape }}">{%- endif -%}
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-bar-form">
+        <label class="visually-hidden" for="HeaderSearchInput">{{ 'search.title' | t }}</label>
+        <input
+          id="HeaderSearchInput"
+          class="field__input search-bar-form__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="Search our collection"
+          autocomplete="off"
+        >
+        <button type="button" class="icon-btn" data-search-clear aria-label="Clear search" hidden>
+          {% render 'icon', icon: 'close', size: 18 %}
+        </button>
+        <button type="submit" class="icon-btn" aria-label="{{ 'accessibility.search' | t }}">
+          {% render 'icon', icon: 'search', size: 18 %}
+        </button>
+      </form>
+
+      <template data-search-empty-state>
+        <div class="search-results-stack">
+          {%- if trending_col != blank and trending_col.products.size > 0 -%}
+            <div>
+              <h3 class="search-section-heading">Discover our favourites</h3>
+              <div class="search-list">
+                {%- for product in trending_col.products limit: 4 -%}
+                  <div class="search-product-row">
+                    <a href="{{ product.url }}" class="search-product-row__thumb">
+                      {%- if product.featured_media -%}
+                        {{ product.featured_media | image_url: width: 200 | image_tag: loading: 'lazy', alt: product.title | escape }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag }}
+                      {%- endif -%}
+                    </a>
+                    <div class="search-product-row__meta">
+                      <a href="{{ product.url }}" class="search-product-row__title">{{ product.title | escape }}</a>
+                      <div class="search-product-row__price">
+                        <span>{{ product.price | money }}</span>
+                        {%- if product.compare_at_price > product.price -%}
+                          {%- assign save_amt = product.compare_at_price | minus: product.price | money -%}
+                          <span class="search-product-row__save">Save {{ save_amt }}</span>
+                          <s class="search-product-row__compare">{{ product.compare_at_price | money }}</s>
+                        {%- endif -%}
+                      </div>
+                      {%- if settings.enable_quick_view -%}
+                        <button type="button" class="search-product-row__quick-shop" data-quick-view="{{ product.url }}">
+                          Quick shop &rarr;
+                        </button>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.popular_searches != blank -%}
+            <div>
+              <h3 class="search-section-heading">Popular Suggestions</h3>
+              <div class="search-list">
+                {%- for raw_term in popular_list -%}
+                  {%- assign term = raw_term | strip -%}
+                  {%- if term != blank -%}
+                    <button type="button" class="search-suggestion-row" data-search-term="{{ term | escape }}">
+                      {% render 'icon', icon: 'search', size: 15 %}
+                      <span>{{ term | escape }}</span>
+                    </button>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </template>
+
+      <div data-predictive-search-results hidden class="search-results-panel"></div>
+    {%- if settings.predictive_search_enabled -%}</predictive-search>{%- endif -%}
+  </div>
+</div>
+
+{%- if section.settings.enable_mobile_bottom_nav -%}
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <a href="{{ routes.root_url }}" class="mobile-bottom-nav__item">
+      {% render 'icon', icon: 'grid', size: 18 %}
+      <span>Home</span>
+    </a>
+    <button type="button" class="mobile-bottom-nav__item" data-open-target="SearchOverlay">
+      {% render 'icon', icon: 'search', size: 18 %}
+      <span>{{ 'accessibility.search' | t }}</span>
+    </button>
+    <a href="{{ routes.all_products_collection_url }}" class="mobile-bottom-nav__item">
+      {% render 'icon', icon: 'sliders', size: 18 %}
+      <span>Shop</span>
+    </a>
+    {%- if shop.customer_accounts_enabled -%}
+      <a href="{{ routes.account_url }}" class="mobile-bottom-nav__item">
+        {% render 'icon', icon: 'user', size: 18 %}
+        <span>{{ 'accessibility.account' | t }}</span>
+      </a>
+    {%- endif -%}
+    <a href="{{ routes.cart_url }}" class="mobile-bottom-nav__item" {% if settings.cart_type == 'drawer' %}data-open-cart-drawer{% endif %}>
+      {% render 'icon', icon: 'bag', size: 18 %}
+      <span>{{ 'accessibility.cart' | t }} ({{ cart.item_count }})</span>
+    </a>
+  </nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "settings": [
+    {
+      "type": "select",
+      "id": "header_style",
+      "label": "Header layout",
+      "options": [
+        { "value": "inline", "label": "1. Left logo, centered navigation" },
+        { "value": "centered_below", "label": "2. Centered logo, navigation below" },
+        { "value": "split", "label": "3. Centered logo, split navigation" },
+        { "value": "drawer", "label": "4. Minimal hamburger header" },
+        { "value": "transparent", "label": "5. Transparent overlay header" },
+        { "value": "search_focused", "label": "6. Search-focused commercial header" },
+        { "value": "double_row", "label": "7. Editorial double-row header" }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "select",
+      "id": "sticky_mode",
+      "label": "Sticky header",
+      "options": [
+        { "value": "always", "label": "Always sticky" },
+        { "value": "scroll-up", "label": "Sticky on scroll up" },
+        { "value": "none", "label": "Disabled" }
+      ],
+      "default": "always"
+    },
+    { "type": "range", "id": "header_height", "min": 56, "max": 112, "step": 4, "default": 72, "unit": "px", "label": "Header height" },
+    { "type": "link_list", "id": "menu", "default": "main-menu", "label": "t:labels.menu" },
+    {
+      "type": "select",
+      "id": "mobile_menu_style",
+      "label": "Mobile navigation style",
+      "options": [
+        { "value": "left-drawer", "label": "Left slide-out drawer" },
+        { "value": "fullscreen", "label": "Full-screen navigation" },
+        { "value": "accordion", "label": "Accordion navigation" },
+        { "value": "drilldown", "label": "Nested drill-down" }
+      ],
+      "default": "left-drawer"
+    },
+    { "type": "checkbox", "id": "enable_mobile_bottom_nav", "default": false, "label": "Enable mobile bottom navigation bar" },
+    {
+      "type": "select",
+      "id": "search_style",
+      "label": "Search presentation",
+      "options": [
+        { "value": "top-dropdown", "label": "Full width (top dropdown)" },
+        { "value": "fullscreen", "label": "Full screen" },
+        { "value": "right-drawer", "label": "Right drawer" },
+        { "value": "left-drawer", "label": "Left drawer" }
+      ],
+      "default": "right-drawer"
+    },
+    { "type": "text", "id": "popular_searches", "default": "Linen, Outerwear, Dresses, Cashmere", "label": "Popular search keywords (comma-separated)" },
+    { "type": "collection", "id": "trending_collection", "label": "Trending products collection (shown before typing)" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "Mega menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "Menu item title (exact match)",
+          "info": "Type the exact top-level navigation item name (e.g. Catalog) to apply this mega menu."
+        },
+        {
+          "type": "select",
+          "id": "mega_style",
+          "label": "Mega menu style",
+          "options": [
+            { "value": "classic", "label": "Classic dropdown" },
+            { "value": "columns", "label": "Multi-column mega menu" },
+            { "value": "visual", "label": "Visual category cards" },
+            { "value": "editorial", "label": "Editorial campaign + links" },
+            { "value": "shoppable", "label": "Shoppable featured products" },
+            { "value": "collection", "label": "Featured collection cards" }
+          ],
+          "default": "columns"
+        },
+        { "type": "text", "id": "badge_text", "label": "Menu badge (e.g. New, Sale)" },
+        { "type": "color", "id": "badge_bg_color", "label": "Menu badge background", "default": "#1A1918" },
+        { "type": "color", "id": "badge_text_color", "label": "Menu badge text color", "default": "#FAF8F5" },
+        {
+          "type": "select",
+          "id": "badge_animation",
+          "label": "Menu badge animation",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "pulse", "label": "Subtle pulse" },
+            { "value": "bounce", "label": "Gentle bounce" },
+            { "value": "shimmer", "label": "Shimmer glow" }
+          ],
+          "default": "none"
+        },
+        { "type": "image_picker", "id": "promo_image", "label": "Promotional image 1" },
+        { "type": "text", "id": "promo_heading", "label": "Promotional heading 1" },
+        { "type": "url", "id": "promo_link", "label": "Promotional link 1" },
+        { "type": "image_picker", "id": "promo_image_2", "label": "Promotional image 2" },
+        { "type": "text", "id": "promo_heading_2", "label": "Promotional heading 2" },
+        { "type": "url", "id": "promo_link_2", "label": "Promotional link 2" },
+        { "type": "collection", "id": "featured_collection", "label": "Featured collection" },
+        { "type": "product_list", "id": "featured_products", "limit": 4, "label": "Featured products (Shoppable style)" }
+      ]
+    }
+  ]
+}
+{% endschema %}

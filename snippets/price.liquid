@@ -1,0 +1,39 @@
+{%- liquid
+  if use_variant
+    assign target = product.selected_or_first_available_variant
+  else
+    assign target = product
+  endif
+
+  assign compare_at_price = target.compare_at_price
+  assign price = target.price | default: 1999
+  assign money_price = price | money
+  if target == product and product.price_varies
+    assign money_price = 'products.product.price.from_price_html' | t: price: money_price
+  endif
+-%}
+
+<div class="price">
+  {%- if compare_at_price > price -%}
+    <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_at_price | money }}</s>
+    <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+    <span class="price__sale">{{ money_price }}</span>
+  {%- else -%}
+    <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <span class="price__regular">{{ money_price }}</span>
+  {%- endif -%}
+
+  {%- assign unit_variant = product.selected_or_first_available_variant -%}
+  {%- if unit_variant.unit_price_measurement -%}
+    <span class="price__unit">
+      <span class="visually-hidden">{{ 'products.product.price.unit_price' | t }}</span>
+      <span>{{ unit_variant.unit_price | money }}</span>
+      <span>/</span>
+      {%- if unit_variant.unit_price_measurement.reference_value != 1 -%}
+        {{- unit_variant.unit_price_measurement.reference_value -}}
+      {%- endif -%}
+      {{ unit_variant.unit_price_measurement.reference_unit }}
+    </span>
+  {%- endif -%}
+</div>

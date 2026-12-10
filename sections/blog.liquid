@@ -1,0 +1,238 @@
+{%- liquid
+  assign articles_per_page = section.settings.articles_per_page | default: 9
+  assign columns_desktop = section.settings.columns_desktop | default: '3'
+-%}
+
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section aurev-blog-section">
+  <div class="page-width">
+    <header class="aurev-blog-header">
+      {%- if section.settings.show_breadcrumb -%}
+        <nav class="aurev-breadcrumb" aria-label="Breadcrumb">
+          <a href="{{ routes.root_url }}">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ blog.title | escape }}</span>
+        </nav>
+      {%- endif -%}
+
+      <h1 class="aurev-blog-header__title">{{ blog.title | escape }}</h1>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="aurev-blog-header__subtitle">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.show_tag_filter and blog.all_tags.size > 0 -%}
+        <div class="aurev-blog-filters" role="navigation" aria-label="Filter articles by tag">
+          <a href="{{ blog.url }}" class="aurev-blog-filter{% unless current_tags %} is-active{% endunless %}">
+            All
+          </a>
+          {%- for tag in blog.all_tags -%}
+            {%- assign is_active = false -%}
+            {%- if current_tags contains tag -%}
+              {%- assign is_active = true -%}
+            {%- endif -%}
+            <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="aurev-blog-filter{% if is_active %} is-active{% endif %}">
+              {{ tag | escape }}
+            </a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- paginate blog.articles by articles_per_page -%}
+      {%- if blog.articles.size > 0 -%}
+        {%- assign start_index = 0 -%}
+        {%- if section.settings.show_featured_lead and paginate.current_page == 1 and blog.articles.size > 1 -%}
+          {%- assign lead = blog.articles.first -%}
+          {%- assign lead_words = lead.content | strip_html | split: ' ' | size -%}
+          {%- assign lead_read = lead_words | divided_by: 180 -%}
+          {%- if lead_read < 1 -%}{%- assign lead_read = 1 -%}{%- endif -%}
+          <article class="aurev-blog-lead" data-animate>
+            <a href="{{ lead.url }}" class="aurev-blog-lead__media">
+              {%- if lead.image -%}
+                {% render 'responsive-image', image: lead.image, loading: 'eager', sizes: '(min-width: 990px) 55vw, 100vw', alt: lead.title %}
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag }}
+              {%- endif -%}
+              {%- if section.settings.show_tag_badge and lead.tags.size > 0 -%}
+                <span class="aurev-article-card__tag">{{ lead.tags.first | escape }}</span>
+              {%- endif -%}
+            </a>
+            <div class="aurev-blog-lead__body">
+              <span class="aurev-eyebrow" style="margin-bottom:0.65rem;">Featured Story</span>
+              <h2 class="h2" style="margin:0 0 0.85rem;">
+                <a href="{{ lead.url }}" style="text-decoration:none;">{{ lead.title | escape }}</a>
+              </h2>
+              <div class="aurev-article-card__meta" style="margin-bottom:1rem;">
+                <span>{{ lead.published_at | date: '%b %-d, %Y' }}</span>
+                <span class="aurev-article-card__meta-sep" aria-hidden="true"></span>
+                <span>{{ lead_read }} min read</span>
+              </div>
+              <p class="text-muted" style="margin:0 0 1.5rem; line-height:1.65;">
+                {{ lead.excerpt_or_content | strip_html | truncatewords: 32 }}
+              </p>
+              <a href="{{ lead.url }}" class="aurev-article-card__cta" style="align-self:flex-start;">
+                <span>{{ section.settings.read_more_label | default: 'Read More' | escape }}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </article>
+          {%- assign start_index = 1 -%}
+        {%- endif -%}
+
+        <div class="aurev-blog-grid aurev-blog-grid--{{ columns_desktop }}-col">
+          {%- for article in blog.articles offset: start_index -%}
+            {% render 'article-card',
+              article: article,
+              blog: blog,
+              image_ratio: section.settings.image_ratio,
+              show_tag_badge: section.settings.show_tag_badge,
+              show_brand_watermark: section.settings.show_brand_watermark,
+              show_date: section.settings.show_date,
+              show_reading_time: section.settings.show_reading_time,
+              show_excerpt: section.settings.show_excerpt,
+              show_read_more: section.settings.show_read_more,
+              read_more_label: section.settings.read_more_label
+            %}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div class="aurev-blog-empty">
+          <p>No articles found in this category yet.</p>
+          <a href="{{ blog.url }}" class="aurev-article-card__cta">View all stories</a>
+        </div>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="aurev-pagination" aria-label="Pagination">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="aurev-pagination__btn" aria-label="Previous page">&larr; Previous</a>
+          {%- endif -%}
+          <div class="aurev-pagination__pages">
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" class="aurev-pagination__page">{{ part.title }}</a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span class="aurev-pagination__page is-current" aria-current="page">{{ part.title }}</span>
+              {%- else -%}
+                <span class="aurev-pagination__ellipsis">{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="aurev-pagination__btn" aria-label="Next page">Next &rarr;</a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:general.blog",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show breadcrumb",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_featured_lead",
+      "label": "Show featured lead story on page 1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Curated style notes, seasonal lookbooks, and modern wardrobe guides."
+    },
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "min": 3,
+      "max": 12,
+      "step": 3,
+      "default": 9,
+      "label": "Articles per page"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Desktop columns",
+      "default": "3",
+      "options": [
+        { "value": "2", "label": "2 columns" },
+        { "value": "3", "label": "3 columns" },
+        { "value": "4", "label": "4 columns" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card image aspect ratio",
+      "default": "1 / 1",
+      "options": [
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag_filter",
+      "label": "Show tag filter bar",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag_badge",
+      "label": "Show category pill on image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brand_watermark",
+      "label": "Show store name on image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reading_time",
+      "label": "Show reading time",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show article excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_read_more",
+      "label": "Show Read More button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "read_more_label",
+      "label": "Button label",
+      "default": "Read More"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

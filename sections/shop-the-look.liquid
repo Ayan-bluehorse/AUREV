@@ -1,0 +1,228 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-shop-the-look="{{ section.id }}">
+  <div class="page-width">
+    <div style="margin-bottom:2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="aurev-eyebrow" style="margin-bottom:0.45rem;">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="h2" style="margin:0;">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="text-muted" style="margin:0; max-width:26rem; font-size:0.875rem;">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="aurev-lookbook__layout">
+      <div class="aurev-lookbook__stage">
+        {% render 'responsive-image', image: section.settings.image, loading: 'lazy', sizes: '(min-width: 990px) 52vw, 100vw', alt: section.settings.heading, placeholder: 'lifestyle-1' %}
+        {%- assign pin_num = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product != blank -%}
+            {%- assign pin_num = pin_num | plus: 1 -%}
+            <button
+              type="button"
+              class="aurev-lookbook__pin{% if pin_num == 1 %} is-active{% endif %}"
+              data-lookbook-pin="{{ pin_num }}"
+              aria-label="Highlight {{ pin_num }}: {{ block.settings.product.title | escape }}"
+              aria-pressed="{% if pin_num == 1 %}true{% else %}false{% endif %}"
+              style="left:{{ block.settings.x }}%; top:{{ block.settings.y }}%;"
+              {{ block.shopify_attributes }}
+            >
+              <span>{{ pin_num }}</span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="aurev-lookbook__panel">
+        <div class="aurev-lookbook__panel-head">
+          <span class="aurev-eyebrow">In This Look</span>
+          <span class="text-muted" style="font-size:0.75rem; font-variant-numeric:tabular-nums;">{{ pin_num }} {% if pin_num == 1 %}Piece{% else %}Pieces{% endif %}</span>
+        </div>
+
+        <div class="aurev-lookbook__list">
+          {%- assign item_num = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- assign item_product = block.settings.product -%}
+            {%- if item_product != blank -%}
+              {%- assign item_num = item_num | plus: 1 -%}
+              {%- assign first_variant = item_product.selected_or_first_available_variant -%}
+              <div
+                class="aurev-lookbook__item{% if item_num == 1 %} is-active{% endif %}"
+                data-lookbook-card="{{ item_num }}"
+                {{ block.shopify_attributes }}
+              >
+                <a href="{{ item_product.url }}" class="aurev-lookbook__thumb">
+                  {%- if item_product.featured_media -%}
+                    {% render 'responsive-image', image: item_product.featured_media, loading: 'eager', sizes: '180px', alt: item_product.title %}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </a>
+
+                <div class="aurev-lookbook__info">
+                  <div class="aurev-lookbook__top">
+                    <span class="aurev-lookbook__num">0{{ item_num }}</span>
+                    {%- if item_product.vendor != blank -%}
+                      <span class="aurev-lookbook__vendor">{{ item_product.vendor | escape }}</span>
+                    {%- endif -%}
+                  </div>
+
+                  <h3 class="aurev-lookbook__title">
+                    <a href="{{ item_product.url }}">{{ item_product.title | escape }}</a>
+                  </h3>
+
+                  <div class="aurev-lookbook__price price">
+                    <span>{{ first_variant.price | money }}</span>
+                    {%- if first_variant.compare_at_price > first_variant.price -%}
+                      <s class="text-muted" style="margin-left:0.4rem; font-size:0.82em;">{{ first_variant.compare_at_price | money }}</s>
+                    {%- endif -%}
+                  </div>
+
+                  <product-form class="aurev-lookbook__form">
+                    {%- form 'product', item_product -%}
+                      <div class="aurev-lookbook__actions">
+                        {%- if item_product.has_only_default_variant -%}
+                          <input type="hidden" name="id" value="{{ first_variant.id }}">
+                        {%- else -%}
+                          <select name="id" class="aurev-lookbook__select" aria-label="Select variant for {{ item_product.title | escape }}">
+                            {%- for v in item_product.variants -%}
+                              <option value="{{ v.id }}" {% unless v.available %}disabled{% endunless %} {% if v.id == first_variant.id %}selected{% endif %}>
+                                {{ v.title | escape }}{% unless v.available %} — Sold out{% endunless %}
+                              </option>
+                            {%- endfor -%}
+                          </select>
+                        {%- endif -%}
+                        <button
+                          type="submit"
+                          class="aurev-lookbook__add"
+                          {% unless first_variant.available %}disabled{% endunless %}
+                        >
+                          {%- if first_variant.available -%}Add to Bag{%- else -%}Sold Out{%- endif -%}
+                        </button>
+                      </div>
+                    {%- endform -%}
+                  </product-form>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- else -%}
+            <p class="text-muted" style="padding:1.5rem;">Add product blocks to populate this lookbook.</p>
+          {%- endfor -%}
+        </div>
+        {%- if pin_num > 1 -%}
+          <div class="aurev-lookbook__panel-foot">
+            <button type="button" class="button button--full" data-add-complete-look>
+              Add Complete Look ({{ pin_num }} Pieces)
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-shop-the-look="{{ section.id }}"]');
+    if (!root) return;
+    const pins = root.querySelectorAll('[data-lookbook-pin]');
+    const cards = root.querySelectorAll('[data-lookbook-card]');
+    if (!pins.length || !cards.length) return;
+
+    const activate = (idx) => {
+      pins.forEach((p) => {
+        const match = p.dataset.lookbookPin === String(idx);
+        p.classList.toggle('is-active', match);
+        p.setAttribute('aria-pressed', String(match));
+      });
+      cards.forEach((c) => {
+        c.classList.toggle('is-active', c.dataset.lookbookCard === String(idx));
+      });
+    };
+
+    pins.forEach((pin) => {
+      pin.addEventListener('click', () => {
+        activate(pin.dataset.lookbookPin);
+        const target = root.querySelector(`[data-lookbook-card="${pin.dataset.lookbookPin}"]`);
+        if (target && window.innerWidth < 990) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+      pin.addEventListener('mouseenter', () => activate(pin.dataset.lookbookPin));
+    });
+
+    cards.forEach((card) => {
+      card.addEventListener('mouseenter', () => activate(card.dataset.lookbookCard));
+    });
+
+    const addAllBtn = root.querySelector('[data-add-complete-look]');
+    if (addAllBtn) {
+      addAllBtn.addEventListener('click', async () => {
+        const items = [];
+        root.querySelectorAll('.aurev-lookbook__form').forEach((wrap) => {
+          const select = wrap.querySelector('select[name="id"]');
+          const hidden = wrap.querySelector('input[name="id"]');
+          const val = select ? select.value : hidden ? hidden.value : '';
+          const addBtn = wrap.querySelector('.aurev-lookbook__add');
+          if (val && (!addBtn || !addBtn.disabled)) {
+            items.push({ id: Number(val), quantity: 1 });
+          }
+        });
+        if (!items.length) return;
+        const origText = addAllBtn.textContent;
+        addAllBtn.disabled = true;
+        addAllBtn.textContent = 'Adding Look...';
+        try {
+          const res = await fetch(`${window.theme.routes.cart_add_url}.js`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ items })
+          });
+          if (res.ok) {
+            addAllBtn.textContent = 'Added to Bag';
+            const drawer = document.querySelector('cart-drawer');
+            if (drawer) {
+              await drawer.refresh();
+              drawer.open(false);
+            }
+          }
+        } catch (e) {
+        } finally {
+          setTimeout(() => {
+            addAllBtn.disabled = false;
+            addAllBtn.textContent = origText;
+          }, 1800);
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Shop the look",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "default": "Editorial Lookbook", "label": "Eyebrow label" },
+    { "type": "text", "id": "heading", "default": "Shop the Look", "label": "Heading" },
+    { "type": "text", "id": "subtitle", "default": "Select a numbered pin to inspect each garment in the ensemble.", "label": "Subtitle" },
+    { "type": "image_picker", "id": "image", "label": "Lookbook image" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "product_pin",
+      "name": "Product pin",
+      "limit": 4,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "range", "id": "x", "min": 10, "max": 90, "step": 2, "default": 50, "unit": "%", "label": "Horizontal position" },
+        { "type": "range", "id": "y", "min": 10, "max": 90, "step": 2, "default": 50, "unit": "%", "label": "Vertical position" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Shop the look" }]
+}
+{% endschema %}

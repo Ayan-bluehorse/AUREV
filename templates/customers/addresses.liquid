@@ -1,0 +1,41 @@
+<section class="section-spacing color-scheme-1 color-section">
+  <div class="page-width">
+    <a href="{{ routes.account_url }}" class="link-underline" style="font-size:0.875rem;">&larr; Return to Account details</a>
+    <h1 class="h2" style="margin-top:1rem;">Addresses</h1>
+
+    <details style="margin:1.5rem 0;">
+      <summary class="button">Add a new address</summary>
+      <div style="max-width:34rem; margin-top:1.25rem;">
+        {%- form 'customer_address', customer.new_address -%}
+          <div style="display:grid; gap:0.85rem;">
+            <input type="text" name="address[first_name]" class="field__input" placeholder="First name" value="{{ form.first_name }}">
+            <input type="text" name="address[last_name]" class="field__input" placeholder="Last name" value="{{ form.last_name }}">
+            <input type="text" name="address[address1]" class="field__input" placeholder="Address" value="{{ form.address1 }}">
+            <input type="text" name="address[city]" class="field__input" placeholder="City" value="{{ form.city }}">
+            <input type="text" name="address[country]" class="field__input" placeholder="Country/region" value="{{ form.country }}">
+            <input type="text" name="address[zip]" class="field__input" placeholder="Postal/ZIP code" value="{{ form.zip }}">
+            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
+              {{ form.set_as_default_checkbox }} Set as default address
+            </label>
+            <button type="submit" class="button">Add address</button>
+          </div>
+        {%- endform -%}
+      </div>
+    </details>
+
+    <div class="grid grid--1-col grid--3-col-desktop" style="gap:2rem;">
+      {%- for address in customer.addresses -%}
+        <div style="padding:1.25rem; border:1px solid var(--color-border);">
+          {%- if address == customer.default_address -%}
+            <p style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; margin-top:0;">Default</p>
+          {%- endif -%}
+          <div>{{ address | format_address }}</div>
+          <form method="post" action="{{ address.url }}" style="margin-top:0.75rem;">
+            <input type="hidden" name="_method" value="delete">
+            <button type="submit" class="button button--secondary button--sm">Delete</button>
+          </form>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>

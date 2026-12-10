@@ -1,0 +1,73 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "t:general.footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "link_list_tiUfUm": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Explore",
+            "menu": "main-menu"
+          }
+        },
+        "link_list_xXxyL6": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Explore",
+            "menu": "main-menu"
+          }
+        },
+        "link_list_ky8FxD": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Explore",
+            "menu": "main-menu"
+          }
+        },
+        "newsletter_8cEnbM": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Newsletter",
+            "subtext": "Receive early access to seasonal collections.",
+            "button_label": "Subscribe"
+          }
+        }
+      },
+      "block_order": [
+        "link_list_tiUfUm",
+        "link_list_xXxyL6",
+        "link_list_ky8FxD",
+        "newsletter_8cEnbM"
+      ],
+      "settings": {
+        "footer_style": "brand-inline",
+        "show_footer_logo": true,
+        "footer_logo": "shopify://shop_images/AUREV_Minimalist_Black_Logo.png",
+        "footer_logo_width": 140,
+        "brand_description": "<p>Timeless silhouettes crafted in natural fibers, designed for effortless everyday elegance.</p>",
+        "show_brand_social": true,
+        "show_social": true,
+        "show_copyright": true,
+        "copyright_text": "",
+        "show_policies": true,
+        "show_payment_icons": true,
+        "show_back_to_top": true,
+        "color_scheme": ""
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

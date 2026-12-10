@@ -1,0 +1,11 @@
+<div id="QuickViewModal" class="drawer drawer--modal" role="dialog" aria-modal="true" aria-label="Quick view" hidden>
+  <div class="drawer__panel" style="margin:auto; height:auto; max-height:90vh; max-width:48rem; width:100%;">
+    <div class="drawer__header">
+      <span class="h3" style="margin:0;">Quick View</span>
+      <button type="button" class="icon-btn" data-close-target="QuickViewModal" aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close', size: 20 %}
+      </button>
+    </div>
+    <div id="QuickViewBody" style="padding-top:1.25rem;"></div>
+  </div>
+</div>

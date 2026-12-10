@@ -590,16 +590,6 @@
         "color_scheme": "scheme-2"
       }
     },
-    "shop_the_movement": {
-      "type": "shop-the-movement",
-      "settings": {
-        "eyebrow": "03 / Performance Film",
-        "heading": "Shop the Movement",
-        "subtext": "Select a marker on the film to inspect activewear pieces in motion.",
-        "image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
-        "color_scheme": "scheme-1"
-      }
-    },
     "countdown_banner": {
       "type": "countdown-banner",
       "settings": {
@@ -633,7 +623,6 @@
     "shop_the_look",
     "editorial_showcase",
     "capsule_builder",
-    "shop_the_movement",
     "drop_spotlight",
     "image_comparison",
     "testimonials",

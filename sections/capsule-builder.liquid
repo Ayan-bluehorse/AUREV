@@ -41,7 +41,9 @@
                     data-capsule-option
                     data-variant-id="{{ pv.id }}"
                     data-price="{{ pv.price }}"
+                    data-compare-price="{{ pv.compare_at_price | default: pv.price }}"
                     data-price-formatted="{{ pv.price | money }}"
+                    data-compare-formatted="{% if pv.compare_at_price > pv.price %}{{ pv.compare_at_price | money }}{% endif %}"
                     data-title="{{ prod.title | escape }}"
                     data-img="{% if prod.featured_media %}{{ prod.featured_media | image_url: width: 240 }}{% endif %}"
                     aria-pressed="{% if opt_count == 1 %}true{% else %}false{% endif %}"
@@ -54,7 +56,14 @@
                       {%- endif -%}
                     </span>
                     <span class="aurev-capsule__opt-title">{{ prod.title | escape }}</span>
-                    <span class="aurev-capsule__opt-price price">{{ pv.price | money }}</span>
+                    <span class="aurev-capsule__opt-price price">
+                      {%- if pv.compare_at_price > pv.price -%}
+                        <span style="color:var(--color-sale);">{{ pv.price | money }}</span>
+                        <s class="text-muted" style="margin-left:0.25rem;">{{ pv.compare_at_price | money }}</s>
+                      {%- else -%}
+                        <span>{{ pv.price | money }}</span>
+                      {%- endif -%}
+                    </span>
                   </button>
                 {%- endif -%}
               {%- endfor -%}
@@ -70,7 +79,11 @@
         <div class="aurev-capsule__summary-foot">
           <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1rem;">
             <span class="text-muted" style="font-size:0.875rem;">Total (<span data-capsule-count>0</span> pieces)</span>
-            <strong class="price" style="font-size:1.15rem;" data-capsule-total></strong>
+            <div style="text-align:right;">
+              <s class="text-muted price" style="font-size:0.85rem; margin-right:0.35rem;" data-capsule-compare-total hidden></s>
+              <strong class="price" style="font-size:1.15rem;" data-capsule-total></strong>
+              <div style="font-size:0.75rem; color:var(--color-sale);" data-capsule-savings hidden></div>
+            </div>
           </div>
           <button type="button" class="button button--full" data-capsule-add-all>
             {{ section.settings.button_label | default: 'Add Wardrobe to Bag' | escape }}
@@ -89,34 +102,39 @@
     const listEl = root.querySelector('[data-capsule-summary-list]');
     const countEl = root.querySelector('[data-capsule-count]');
     const totalEl = root.querySelector('[data-capsule-total]');
+    const cmpTotalEl = root.querySelector('[data-capsule-compare-total]');
+    const savingsEl = root.querySelector('[data-capsule-savings]');
     const addAllBtn = root.querySelector('[data-capsule-add-all]');
     if (!slots.length || !listEl) return;
 
+    const sampleMoney = {{ 100 | money | json }};
+    const prefixMatch = String(sampleMoney || '').match(/^([^0-9.,-]*)/);
+    const currencyPrefix = prefixMatch ? prefixMatch[1] : '';
+
     const formatMoney = (cents) => {
-      const currency = (window.theme && window.theme.currency) || 'USD';
-      const locale = (window.theme && window.theme.locale) || undefined;
-      try {
-        return new Intl.NumberFormat(locale, { style: 'currency', currency }).format((cents || 0) / 100);
-      } catch (e) {
-        return `${currency} ${((cents || 0) / 100).toFixed(2)}`;
-      }
+      const num = ((cents || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${currencyPrefix}${num}`;
     };
 
     const refreshSummary = () => {
       const selected = [];
       let totalCents = 0;
+      let compareCents = 0;
       slots.forEach((slot) => {
         const active = slot.querySelector('[data-capsule-option].is-selected');
         const nameLbl = slot.querySelector('[data-slot-selected-name]');
         if (active) {
           const title = active.dataset.title || '';
           const price = Number(active.dataset.price || 0);
+          const cmpPrice = Number(active.dataset.comparePrice || price);
           totalCents += price;
+          compareCents += Math.max(price, cmpPrice);
           if (nameLbl) nameLbl.textContent = title;
           selected.push({
             id: Number(active.dataset.variantId),
             title,
             priceFormatted: active.dataset.priceFormatted || formatMoney(price),
+            compareFormatted: active.dataset.compareFormatted || '',
             img: active.dataset.img || ''
           });
         }
@@ -127,12 +145,28 @@
           (item) =>
             `<div class="aurev-capsule__sum-row">${
               item.img ? `<img src="${item.img}" alt="" width="40" height="52">` : ''
-            }<div style="min-width:0; flex:1;"><div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.85rem;">${item.title}</div><div class="text-muted price" style="font-size:0.78rem;">${item.priceFormatted}</div></div></div>`
+            }<div style="min-width:0; flex:1;"><div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.85rem;">${item.title}</div><div class="price" style="font-size:0.78rem;">${
+              item.compareFormatted
+                ? `<span style="color:var(--color-sale);">${item.priceFormatted}</span> <s class="text-muted">${item.compareFormatted}</s>`
+                : `<span class="text-muted">${item.priceFormatted}</span>`
+            }</div></div></div>`
         )
         .join('');
 
       if (countEl) countEl.textContent = String(selected.length);
       if (totalEl) totalEl.textContent = formatMoney(totalCents);
+      const saved = compareCents - totalCents;
+      if (cmpTotalEl && savingsEl) {
+        if (saved > 0) {
+          cmpTotalEl.textContent = formatMoney(compareCents);
+          cmpTotalEl.hidden = false;
+          savingsEl.textContent = `You save ${formatMoney(saved)}`;
+          savingsEl.hidden = false;
+        } else {
+          cmpTotalEl.hidden = true;
+          savingsEl.hidden = true;
+        }
+      }
       if (addAllBtn) addAllBtn.disabled = selected.length === 0;
     };
 

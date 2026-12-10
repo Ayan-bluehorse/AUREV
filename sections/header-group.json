@@ -72,7 +72,7 @@
         "header_height": 72,
         "menu": "main-menu",
         "mobile_menu_style": "left-drawer",
-        "enable_mobile_bottom_nav": false,
+        "enable_mobile_bottom_nav": true,
         "search_style": "right-drawer",
         "popular_searches": "Linen, Outerwear, Dresses, Cashmere",
         "trending_collection": "automated-collection",

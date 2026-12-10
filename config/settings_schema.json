@@ -662,13 +662,7 @@
       },
       {
         "type": "header",
-        "content": "Mobile Quick-Navigation Dock"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_mobile_quick_bar",
-        "default": true,
-        "label": "Enable mobile bottom quick-navigation dock"
+        "content": "Mobile Bottom Navigation Customization"
       },
       {
         "type": "url",

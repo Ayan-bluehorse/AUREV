@@ -1,29 +1,27 @@
-{%- if settings.enable_mobile_quick_bar -%}
-  {%- assign shop_url = settings.mobile_dock_shop_url | default: routes.all_products_collection_url -%}
-  <nav class="aurev-mobile-dock" aria-label="Mobile quick navigation">
-    <a href="{{ routes.root_url }}" class="aurev-mobile-dock__item{% if request.page_type == 'index' %} is-active{% endif %}">
-      {% render 'icon', icon: 'home', size: 18 %}
-      <span>{{ settings.mobile_dock_home_label | default: 'Home' | escape }}</span>
-    </a>
-    <a href="{{ shop_url }}" class="aurev-mobile-dock__item{% if request.page_type == 'collection' %} is-active{% endif %}">
-      {% render 'icon', icon: 'grid', size: 18 %}
-      <span>{{ settings.mobile_dock_shop_label | default: 'Shop' | escape }}</span>
-    </a>
-    {%- if settings.mobile_dock_show_search -%}
-      <button type="button" class="aurev-mobile-dock__item" data-open-target="SearchOverlay" aria-label="{{ 'search.title' | t }}">
-        {% render 'icon', icon: 'search', size: 18 %}
-        <span>{{ settings.mobile_dock_search_label | default: 'Search' | escape }}</span>
-      </button>
-    {%- endif -%}
-    {%- if settings.enable_wishlist and settings.mobile_dock_show_saved -%}
-      <button type="button" class="aurev-mobile-dock__item" data-open-target="WishlistDrawer" aria-label="Wishlist">
-        {% render 'icon', icon: 'heart', size: 18 %}
-        <span>{{ settings.mobile_dock_saved_label | default: 'Saved' | escape }}</span>
-      </button>
-    {%- endif -%}
-    <button type="button" class="aurev-mobile-dock__item" data-open-cart-drawer aria-label="{{ 'cart.title' | t }}">
-      {% render 'icon', icon: 'bag', size: 18 %}
-      <span>{{ settings.mobile_dock_bag_label | default: 'Bag' | escape }} (<span data-cart-count>{{ cart.item_count }}</span>)</span>
+{%- assign shop_url = settings.mobile_dock_shop_url | default: routes.all_products_collection_url -%}
+<nav class="aurev-mobile-dock" aria-label="Mobile quick navigation">
+  <a href="{{ routes.root_url }}" class="aurev-mobile-dock__item{% if request.page_type == 'index' %} is-active{% endif %}">
+    {% render 'icon', icon: 'home', size: 18 %}
+    <span>{{ settings.mobile_dock_home_label | default: 'Home' | escape }}</span>
+  </a>
+  <a href="{{ shop_url }}" class="aurev-mobile-dock__item{% if request.page_type == 'collection' %} is-active{% endif %}">
+    {% render 'icon', icon: 'grid', size: 18 %}
+    <span>{{ settings.mobile_dock_shop_label | default: 'Shop' | escape }}</span>
+  </a>
+  {%- if settings.mobile_dock_show_search -%}
+    <button type="button" class="aurev-mobile-dock__item" data-open-target="SearchOverlay" aria-label="{{ 'search.title' | t }}">
+      {% render 'icon', icon: 'search', size: 18 %}
+      <span>{{ settings.mobile_dock_search_label | default: 'Search' | escape }}</span>
     </button>
-  </nav>
-{%- endif -%}
+  {%- endif -%}
+  {%- if settings.enable_wishlist and settings.mobile_dock_show_saved -%}
+    <button type="button" class="aurev-mobile-dock__item" data-open-target="WishlistDrawer" aria-label="Wishlist">
+      {% render 'icon', icon: 'heart', size: 18 %}
+      <span>{{ settings.mobile_dock_saved_label | default: 'Saved' | escape }}</span>
+    </button>
+  {%- endif -%}
+  <button type="button" class="aurev-mobile-dock__item" data-open-cart-drawer aria-label="{{ 'cart.title' | t }}">
+    {% render 'icon', icon: 'bag', size: 18 %}
+    <span>{{ settings.mobile_dock_bag_label | default: 'Bag' | escape }} (<span data-cart-count>{{ cart.item_count }}</span>)</span>
+  </button>
+</nav>

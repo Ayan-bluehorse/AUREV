@@ -300,30 +300,9 @@
 </div>
 
 {%- if section.settings.enable_mobile_bottom_nav -%}
-  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
-    <a href="{{ routes.root_url }}" class="mobile-bottom-nav__item">
-      {% render 'icon', icon: 'grid', size: 18 %}
-      <span>Home</span>
-    </a>
-    <button type="button" class="mobile-bottom-nav__item" data-open-target="SearchOverlay">
-      {% render 'icon', icon: 'search', size: 18 %}
-      <span>{{ 'accessibility.search' | t }}</span>
-    </button>
-    <a href="{{ routes.all_products_collection_url }}" class="mobile-bottom-nav__item">
-      {% render 'icon', icon: 'sliders', size: 18 %}
-      <span>Shop</span>
-    </a>
-    {%- if shop.customer_accounts_enabled -%}
-      <a href="{{ routes.account_url }}" class="mobile-bottom-nav__item">
-        {% render 'icon', icon: 'user', size: 18 %}
-        <span>{{ 'accessibility.account' | t }}</span>
-      </a>
-    {%- endif -%}
-    <a href="{{ routes.cart_url }}" class="mobile-bottom-nav__item" {% if settings.cart_type == 'drawer' %}data-open-cart-drawer{% endif %}>
-      {% render 'icon', icon: 'bag', size: 18 %}
-      <span>{{ 'accessibility.cart' | t }} ({{ cart.item_count }})</span>
-    </a>
-  </nav>
+  {%- unless request.page_type == 'product' -%}
+    {% render 'mobile-quick-bar' %}
+  {%- endunless -%}
 {%- endif -%}
 
 {% schema %}

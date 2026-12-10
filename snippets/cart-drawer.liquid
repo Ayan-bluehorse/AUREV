@@ -175,22 +175,18 @@
                           </div>
                         </div>
                       </a>
-                      <product-form style="flex-shrink:0;">
-                        {%- form 'product', up, style: 'display:flex; align-items:center; gap:0.35rem;' -%}
-                          {%- if up.has_only_default_variant -%}
+                      {%- if up.has_only_default_variant -%}
+                        <product-form style="flex-shrink:0;">
+                          {%- form 'product', up -%}
                             <input type="hidden" name="id" value="{{ up_var.id }}">
-                          {%- else -%}
-                            <select name="id" class="aurev-lookbook__select" aria-label="Select variant for {{ up.title | escape }}" style="min-height:32px; padding:0 0.45rem; font-size:0.72rem; max-width:6.25rem;">
-                              {%- for uv in up.variants -%}
-                                <option value="{{ uv.id }}" {% unless uv.available %}disabled{% endunless %} {% if uv.id == up_var.id %}selected{% endif %}>
-                                  {{ uv.title | escape }}
-                                </option>
-                              {%- endfor -%}
-                            </select>
-                          {%- endif -%}
-                          <button type="submit" class="button button--sm button--secondary">+ Add</button>
-                        {%- endform -%}
-                      </product-form>
+                            <button type="submit" class="button button--sm button--secondary">+ Add</button>
+                          {%- endform -%}
+                        </product-form>
+                      {%- else -%}
+                        <button type="button" class="button button--sm button--secondary" data-quick-view="{{ up.url }}" style="flex-shrink:0;">
+                          + Add
+                        </button>
+                      {%- endif -%}
                     </div>
                   {%- endif -%}
                 {%- endunless -%}

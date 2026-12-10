@@ -529,6 +529,14 @@ function initAurevUI(root = document) {
         wlDrawer.classList.remove('is-open');
         setTimeout(() => wlDrawer.setAttribute('hidden', ''), 280);
       }
+      const cartDrawer = btn.closest('cart-drawer');
+      if (cartDrawer) {
+        if (typeof cartDrawer.close === 'function') cartDrawer.close();
+        else {
+          cartDrawer.classList.remove('is-open');
+          setTimeout(() => cartDrawer.setAttribute('hidden', ''), 280);
+        }
+      }
       body.innerHTML = '<div class="skeleton" style="height:18rem;"></div>';
       modal.removeAttribute('hidden');
       requestAnimationFrame(() => modal.classList.add('is-open'));

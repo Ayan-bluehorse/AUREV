@@ -528,7 +528,7 @@
         "piece_4"
       ],
       "settings": {
-        "eyebrow": "01 / Capsule Story",
+        "eyebrow": "Capsule Story",
         "heading": "Sculpted Tailoring for Quiet Mornings",
         "text": "<p>An asymmetric study in heavyweight wool, brushed cotton twill, and relaxed architectural drape.</p>",
         "button_label": "Explore Capsule",
@@ -540,7 +540,7 @@
       "type": "drop-spotlight",
       "settings": {
         "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
-        "eyebrow": "DROP 01 / LIMITED RELEASE",
+        "eyebrow": "Limited Release",
         "heading": "Numbered Atelier Edition",
         "text": "<p>Produced in strictly numbered batches from traceable European mills. Once sold through, silhouettes are archived.</p>",
         "show_countdown": true,
@@ -583,7 +583,7 @@
         "slot_3"
       ],
       "settings": {
-        "eyebrow": "02 / Wardrobe System",
+        "eyebrow": "Wardrobe System",
         "heading": "Capsule Wardrobe Builder",
         "subtext": "Select one piece from each category to build a coordinated seasonal wardrobe.",
         "button_label": "Add Wardrobe to Bag",

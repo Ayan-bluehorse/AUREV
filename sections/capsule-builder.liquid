@@ -26,7 +26,7 @@
           -%}
           <div class="aurev-capsule__slot" data-capsule-slot="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
             <div class="aurev-capsule__slot-head">
-              <span class="aurev-eyebrow">0{{ forloop.index }} / {{ block.settings.slot_label | default: 'Piece' | escape }}</span>
+              <span class="aurev-eyebrow">{{ block.settings.slot_label | default: 'Piece' | escape }}</span>
               <span class="text-muted" style="font-size:0.75rem;" data-slot-selected-name></span>
             </div>
             <div class="aurev-capsule__options">
@@ -226,7 +226,7 @@
 {
   "name": "Capsule wardrobe builder",
   "settings": [
-    { "type": "text", "id": "eyebrow", "default": "02 / Wardrobe System", "label": "Eyebrow label" },
+    { "type": "text", "id": "eyebrow", "default": "Wardrobe System", "label": "Eyebrow label" },
     { "type": "text", "id": "heading", "default": "Capsule Wardrobe Builder", "label": "Heading" },
     { "type": "text", "id": "subtext", "default": "Select one piece from each category to build a coordinated seasonal wardrobe.", "label": "Subtext" },
     { "type": "text", "id": "button_label", "default": "Add Wardrobe to Bag", "label": "Button label" },

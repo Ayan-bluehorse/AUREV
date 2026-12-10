@@ -34,12 +34,11 @@
               {%- endif -%}
             </a>
             <div class="aurev-showcase__meta">
-              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem;">
-                <span class="aurev-eyebrow">0{{ forloop.index }}</span>
-                {%- if b_product != blank -%}
+              {%- if b_product != blank -%}
+                <div style="display:flex; justify-content:flex-end; align-items:baseline; gap:0.5rem;">
                   <span class="price" style="font-size:0.85rem;">{{ b_product.selected_or_first_available_variant.price | money }}</span>
-                {%- endif -%}
-              </div>
+                </div>
+              {%- endif -%}
               <h3 class="aurev-showcase__title">
                 <a href="{{ b_url }}">{{ b_title | escape }}</a>
               </h3>
@@ -66,7 +65,7 @@
 {
   "name": "Editorial capsule",
   "settings": [
-    { "type": "text", "id": "eyebrow", "default": "01 / Capsule Story", "label": "Eyebrow label" },
+    { "type": "text", "id": "eyebrow", "default": "Capsule Story", "label": "Eyebrow label" },
     { "type": "text", "id": "heading", "default": "Sculpted Tailoring for Quiet Mornings", "label": "Heading" },
     { "type": "richtext", "id": "text", "default": "<p>An asymmetric study in heavyweight wool, brushed cotton twill, and relaxed architectural drape.</p>", "label": "Story copy" },
     { "type": "text", "id": "button_label", "default": "Explore Capsule", "label": "Button label" },

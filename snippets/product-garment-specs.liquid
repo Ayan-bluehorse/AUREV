@@ -3,22 +3,6 @@
     <p class="aurev-eyebrow" style="margin:0.85rem 0 0.5rem;">{{ block.settings.heading | escape }}</p>
   {%- endif -%}
 
-  {%- if block.settings.show_fit_scale -%}
-    {%- assign fit_val = block.settings.fit_profile | default: 'regular' -%}
-    <div style="margin:0.65rem 0 1rem; padding:0.75rem 0.85rem; border:1px solid var(--color-border); background:var(--color-secondary-background);">
-      <div style="display:flex; justify-content:space-between; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--color-muted); margin-bottom:0.45rem;">
-        <span {% if fit_val == 'fitted' %}style="color:var(--color-foreground); font-weight:600;"{% endif %}>Fitted</span>
-        <span {% if fit_val == 'regular' %}style="color:var(--color-foreground); font-weight:600;"{% endif %}>Regular</span>
-        <span {% if fit_val == 'relaxed' %}style="color:var(--color-foreground); font-weight:600;"{% endif %}>Relaxed</span>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; height:4px;">
-        <span style="background:{% if fit_val == 'fitted' %}var(--color-foreground){% else %}var(--color-border){% endif %};"></span>
-        <span style="background:{% if fit_val == 'regular' %}var(--color-foreground){% else %}var(--color-border){% endif %};"></span>
-        <span style="background:{% if fit_val == 'relaxed' %}var(--color-foreground){% else %}var(--color-border){% endif %};"></span>
-      </div>
-    </div>
-  {%- endif -%}
-
   <dl style="margin:0; border-top:1px solid var(--color-border);">
     {%- for i in (1..4) -%}
       {%- assign l_key = 'label_' | append: i -%}

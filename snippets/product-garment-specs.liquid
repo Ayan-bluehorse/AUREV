@@ -26,8 +26,26 @@
       {%- assign spec_l = block.settings[l_key] -%}
       {%- assign spec_v = block.settings[v_key] -%}
       {%- if spec_l != blank and spec_v != blank -%}
-        <div style="display:flex; justify-content:space-between; gap:1rem; padding:0.55rem 0; border-bottom:1px solid var(--color-border); font-size:0.825rem;">
-          <dt class="text-muted" style="text-transform:uppercase; letter-spacing:0.08em; font-size:0.7rem;">{{ spec_l | escape }}</dt>
+        {%- liquid
+          assign label_down = spec_l | downcase
+          assign spec_icon = 'check'
+          if label_down contains 'fabric' or label_down contains 'material' or label_down contains 'composition'
+            assign spec_icon = 'fabric'
+          elsif label_down contains 'fit' or label_down contains 'size' or label_down contains 'cut'
+            assign spec_icon = 'ruler'
+          elsif label_down contains 'origin' or label_down contains 'made' or label_down contains 'craft'
+            assign spec_icon = 'globe'
+          elsif label_down contains 'care' or label_down contains 'wash' or label_down contains 'clean'
+            assign spec_icon = 'care'
+          endif
+        -%}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:0.6rem 0; border-bottom:1px solid var(--color-border); font-size:0.825rem;">
+          <dt class="text-muted" style="display:inline-flex; align-items:center; gap:0.45rem; text-transform:uppercase; letter-spacing:0.08em; font-size:0.7rem;">
+            {%- if block.settings.show_icons != false -%}
+              {% render 'icon', icon: spec_icon, size: 14 %}
+            {%- endif -%}
+            <span>{{ spec_l | escape }}</span>
+          </dt>
           <dd style="margin:0; font-weight:500; text-align:right;">{{ spec_v | escape }}</dd>
         </div>
       {%- endif -%}

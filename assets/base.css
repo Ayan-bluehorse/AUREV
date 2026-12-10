@@ -3631,20 +3631,20 @@ button:disabled,
 
 .site-footer__brand-social {
   justify-content: flex-start;
-  gap: 0.35rem;
+  gap: 0.15rem;
   margin-top: 0.15rem;
 }
 
 .site-footer__brand-social .icon-btn {
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0.25rem;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0.2rem;
 }
 
 @media (min-width: 750px) {
   .site-footer__grid--brand-inline {
-    grid-template-columns: minmax(15rem, 1.35fr) repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 2.5rem 3rem;
+    grid-template-columns: minmax(14rem, 1.2fr) repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 2.25rem 2.5rem;
     align-items: start;
   }
 }
@@ -4338,23 +4338,4 @@ video.hero-editorial__media {
   background: #ffffff;
 }
 
-/* AUREV 2.0: Architectural Footer Wordmark */
-.aurev-footer-wordmark {
-  margin-top: 2.25rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
 
-.aurev-footer-wordmark > span:first-child {
-  font-family: var(--font-heading--family);
-  font-size: clamp(2.5rem, 8vw, 6.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  opacity: 0.16;
-  user-select: none;
-}

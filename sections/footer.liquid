@@ -94,7 +94,7 @@
                   <input type="hidden" name="contact[tags]" value="newsletter">
                   <div style="display:flex; gap:0.5rem;">
                     <label class="visually-hidden" for="FooterNewsletterEmail">{{ 'blog.comment_form_email' | t }}</label>
-                    <input id="FooterNewsletterEmail" type="email" name="contact[email]" class="field__input" placeholder="{{ 'blog.comment_form_email' | t }}" required>
+                    <input id="FooterNewsletterEmail" type="email" name="contact[email]" class="field__input" placeholder="{{ 'blog.comment_form_email' | t }}" style="min-width:9.5rem; flex:1 1 auto;" required>
                     <button type="submit" class="button">{{ block.settings.button_label | default: 'Join' | escape }}</button>
                   </div>
                   {%- if form.posted_successfully? -%}
@@ -151,15 +151,6 @@
         {%- endif -%}
       </div>
     </div>
-
-    {%- if section.settings.show_editorial_wordmark -%}
-      <div class="aurev-footer-wordmark" aria-hidden="true">
-        <span>{{ shop.name | upcase }}</span>
-        {%- if section.settings.atelier_location != blank -%}
-          <span class="aurev-eyebrow">{{ section.settings.atelier_location | escape }}</span>
-        {%- endif -%}
-      </div>
-    {%- endif -%}
   </div>
 </footer>
 
@@ -192,8 +183,6 @@
     { "type": "checkbox", "id": "show_policies", "default": true, "label": "Show store policy links" },
     { "type": "checkbox", "id": "show_payment_icons", "label": "t:labels.show_payment_icons", "default": true },
     { "type": "checkbox", "id": "show_back_to_top", "default": true, "label": "Show back-to-top button" },
-    { "type": "checkbox", "id": "show_editorial_wordmark", "default": true, "label": "Show architectural footer wordmark" },
-    { "type": "text", "id": "atelier_location", "default": "Atelier Archive • Season 01", "label": "Atelier tagline next to wordmark" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
   ],
   "blocks": [

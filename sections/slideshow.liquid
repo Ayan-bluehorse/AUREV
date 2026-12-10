@@ -76,7 +76,17 @@
         assign overlay_alpha = block.settings.overlay_opacity | default: 40 | divided_by: 100.0
       -%}
       <div class="slideshow__slide slideshow__slide--v-desktop-{{ v_pos }} slideshow__slide--v-mobile-{{ mv_pos }} {% if forloop.first %}is-active{% endif %}" {{ block.shopify_attributes }} {% unless forloop.first %}hidden{% endunless %}>
-        {%- if block.settings.mobile_image != blank -%}
+        {%- if block.settings.video != blank -%}
+          {%- if block.settings.mobile_video != blank -%}
+            {{ block.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: desktop_img_class }}
+            {{ block.settings.mobile_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: mobile_img_class }}
+          {%- elsif block.settings.mobile_image != blank -%}
+            {{ block.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: desktop_img_class }}
+            {% render 'responsive-image', image: block.settings.mobile_image, class: mobile_img_class, loading: slide_loading, sizes: '100vw', alt: slide_alt, placeholder: 'lifestyle-1' %}
+          {%- else -%}
+            {{ block.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: single_img_class }}
+          {%- endif -%}
+        {%- elsif block.settings.mobile_image != blank -%}
           {% render 'responsive-image', image: block.settings.image, class: desktop_img_class, loading: slide_loading, sizes: '100vw', max_width: 2400, alt: slide_alt, placeholder: 'lifestyle-1' %}
           {% render 'responsive-image', image: block.settings.mobile_image, class: mobile_img_class, loading: slide_loading, sizes: '100vw', alt: slide_alt, placeholder: 'lifestyle-1' %}
         {%- else -%}
@@ -87,6 +97,9 @@
 
         <div class="page-width slideshow__content slideshow__content--h-desktop-{{ h_pos }} slideshow__content--h-mobile-{{ mh_pos }}" style="width:100%; z-index:2; padding-top:3.5rem; padding-bottom:4.5rem; color:#FAF8F5; display:flex;">
           <div style="max-width:36rem;">
+            {%- if block.settings.eyebrow != blank -%}
+              <span class="aurev-eyebrow" style="color:rgba(250,248,245,0.82); margin-bottom:0.6rem;">{{ block.settings.eyebrow | escape }}</span>
+            {%- endif -%}
             {%- if block.settings.heading != blank -%}<h2 class="h1">{{ block.settings.heading | escape }}</h2>{%- endif -%}
             {%- if block.settings.subheading != blank -%}<p style="margin-bottom:1.5rem;">{{ block.settings.subheading | escape }}</p>{%- endif -%}
             {%- if block.settings.button_label != blank -%}
@@ -188,9 +201,12 @@
       "type": "slide",
       "name": "Slide",
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Desktop image" },
+        { "type": "video", "id": "video", "label": "Desktop video (autoplay, muted)" },
+        { "type": "video", "id": "mobile_video", "label": "Mobile video (optional, muted)" },
+        { "type": "image_picker", "id": "image", "label": "Desktop image (fallback if no video)" },
         { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
-        { "type": "range", "id": "overlay_opacity", "min": 0, "max": 80, "step": 10, "default": 40, "unit": "%", "label": "Image overlay darkness" },
+        { "type": "range", "id": "overlay_opacity", "min": 0, "max": 80, "step": 10, "default": 40, "unit": "%", "label": "Overlay darkness" },
+        { "type": "text", "id": "eyebrow", "default": "01 / Seasonal Campaign", "label": "Eyebrow label" },
         { "type": "text", "id": "heading", "default": "Editorial Campaign", "label": "Heading" },
         { "type": "text", "id": "subheading", "default": "Crafted in natural fibers.", "label": "Subheading" },
         {

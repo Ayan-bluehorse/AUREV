@@ -4316,3 +4316,24 @@ details summary[style*="list-style:none"]::-webkit-details-marker {
 .aurev-showcase__title a:hover {
   text-decoration: underline;
 }
+
+/* AUREV 2.0: Slideshow Video & Architectural Progress Bars */
+video.hero-editorial__media {
+  pointer-events: none;
+  object-fit: cover;
+}
+
+.slideshow__dot {
+  width: 24px;
+  height: 2px;
+  border-radius: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.42);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+
+.slideshow__dot.is-active {
+  width: 44px;
+  background: #ffffff;
+}

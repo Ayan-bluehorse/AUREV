@@ -151,6 +151,15 @@
         {%- endif -%}
       </div>
     </div>
+
+    {%- if section.settings.show_editorial_wordmark -%}
+      <div class="aurev-footer-wordmark" aria-hidden="true">
+        <span>{{ shop.name | upcase }}</span>
+        {%- if section.settings.atelier_location != blank -%}
+          <span class="aurev-eyebrow">{{ section.settings.atelier_location | escape }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
   </div>
 </footer>
 
@@ -183,6 +192,8 @@
     { "type": "checkbox", "id": "show_policies", "default": true, "label": "Show store policy links" },
     { "type": "checkbox", "id": "show_payment_icons", "label": "t:labels.show_payment_icons", "default": true },
     { "type": "checkbox", "id": "show_back_to_top", "default": true, "label": "Show back-to-top button" },
+    { "type": "checkbox", "id": "show_editorial_wordmark", "default": true, "label": "Show architectural footer wordmark" },
+    { "type": "text", "id": "atelier_location", "default": "Atelier Archive • Season 01", "label": "Atelier tagline next to wordmark" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
   ],
   "blocks": [

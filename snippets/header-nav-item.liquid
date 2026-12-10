@@ -82,19 +82,29 @@
             {%- endif -%}
             <div class="mega-menu__promos">
               {%- for prod in shop_prods limit: 2 -%}
-                <a href="{{ prod.url }}" class="mega-menu__promo-card">
-                  <div class="mega-menu__promo-media mega-menu__promo-media--portrait">
+                <div class="mega-menu__promo-card" style="display:flex; flex-direction:column;">
+                  <a href="{{ prod.url }}" class="mega-menu__promo-media mega-menu__promo-media--portrait" style="display:block;">
                     {%- if prod.featured_media -%}
                       {{ prod.featured_media | image_url: width: 520 | image_tag: loading: 'lazy', alt: prod.title | escape }}
                     {%- else -%}
                       {{ 'product-1' | placeholder_svg_tag }}
                     {%- endif -%}
+                  </a>
+                  <div class="mega-menu__promo-caption" style="align-items:center;">
+                    <a href="{{ prod.url }}" style="text-decoration:none; min-width:0;">
+                      <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ prod.title | escape }}</div>
+                      <div class="price text-muted" style="font-size:0.78rem;">
+                        {{ prod.price | money }}
+                        {%- if prod.compare_at_price > prod.price -%}
+                          <s style="margin-left:0.35rem;">{{ prod.compare_at_price | money }}</s>
+                        {%- endif -%}
+                      </div>
+                    </a>
+                    <button type="button" class="button button--sm button--secondary" data-quick-view="{{ prod.url }}" style="flex-shrink:0;">
+                      Quick View
+                    </button>
                   </div>
-                  <div class="mega-menu__promo-caption">
-                    <span>{{ prod.title | escape }}</span>
-                    <span class="text-muted">{{ prod.price | money }}</span>
-                  </div>
-                </a>
+                </div>
               {%- endfor -%}
             </div>
           {%- elsif mega_style == 'collection' or mega_style == 'visual' -%}

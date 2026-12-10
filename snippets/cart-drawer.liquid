@@ -158,19 +158,36 @@
                   {%- if up.available and upsell_shown < 3 -%}
                     {%- assign upsell_shown = upsell_shown | plus: 1 -%}
                     {%- assign up_var = up.selected_or_first_available_variant -%}
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; font-size:0.8125rem;">
-                      <a href="{{ up.url }}" style="display:flex; align-items:center; gap:0.65rem; text-decoration:none; min-width:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.65rem; font-size:0.8125rem;">
+                      <a href="{{ up.url }}" style="display:flex; align-items:center; gap:0.65rem; text-decoration:none; min-width:0; flex:1;">
                         {%- if up.featured_media -%}
                           <img src="{{ up.featured_media | image_url: width: 120 }}" alt="{{ up.title | escape }}" width="44" height="58" loading="lazy" style="width:44px; height:58px; object-fit:cover; object-position:top center; border:1px solid var(--color-border); flex-shrink:0;">
                         {%- endif -%}
                         <div style="min-width:0;">
                           <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ up.title | escape }}</div>
-                          <div class="text-muted price">{{ up_var.price | money }}</div>
+                          <div class="price" style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap; font-size:0.78rem;">
+                            {%- if up_var.compare_at_price > up_var.price -%}
+                              <span style="color:var(--color-sale);">{{ up_var.price | money }}</span>
+                              <s class="text-muted">{{ up_var.compare_at_price | money }}</s>
+                            {%- else -%}
+                              <span class="text-muted">{{ up_var.price | money }}</span>
+                            {%- endif -%}
+                          </div>
                         </div>
                       </a>
                       <product-form style="flex-shrink:0;">
-                        {%- form 'product', up -%}
-                          <input type="hidden" name="id" value="{{ up_var.id }}">
+                        {%- form 'product', up, style: 'display:flex; align-items:center; gap:0.35rem;' -%}
+                          {%- if up.has_only_default_variant -%}
+                            <input type="hidden" name="id" value="{{ up_var.id }}">
+                          {%- else -%}
+                            <select name="id" class="aurev-lookbook__select" aria-label="Select variant for {{ up.title | escape }}" style="min-height:32px; padding:0 0.45rem; font-size:0.72rem; max-width:6.25rem;">
+                              {%- for uv in up.variants -%}
+                                <option value="{{ uv.id }}" {% unless uv.available %}disabled{% endunless %} {% if uv.id == up_var.id %}selected{% endif %}>
+                                  {{ uv.title | escape }}
+                                </option>
+                              {%- endfor -%}
+                            </select>
+                          {%- endif -%}
                           <button type="submit" class="button button--sm button--secondary">+ Add</button>
                         {%- endform -%}
                       </product-form>
@@ -201,9 +218,31 @@
               {%- endfor -%}
             </ul>
           {%- endif -%}
-          <div style="display:flex; justify-content:space-between; font-weight:500;">
+          {%- liquid
+            assign cart_compare_total = 0
+            for item in cart.items
+              if item.original_line_price > item.final_line_price
+                assign cart_compare_total = cart_compare_total | plus: item.original_line_price
+              elsif item.variant.compare_at_price > item.variant.price
+                assign item_cmp_line = item.variant.compare_at_price | times: item.quantity
+                assign cart_compare_total = cart_compare_total | plus: item_cmp_line
+              else
+                assign cart_compare_total = cart_compare_total | plus: item.final_line_price
+              endif
+            endfor
+            assign cart_savings = cart_compare_total | minus: cart.total_price
+          -%}
+          <div style="display:flex; justify-content:space-between; align-items:baseline; font-weight:500;">
             <span>{{ 'cart.subtotal' | t }}</span>
-            <span>{{ cart.total_price | money_with_currency }}</span>
+            <div class="price" style="text-align:right;">
+              {%- if cart_savings > 0 -%}
+                <s class="text-muted" style="font-size:0.82em; margin-right:0.4rem;">{{ cart_compare_total | money }}</s>
+                <span style="color:var(--color-sale);">{{ cart.total_price | money_with_currency }}</span>
+                <div style="font-size:0.75rem; color:var(--color-sale); font-weight:400;">You save {{ cart_savings | money }}</div>
+              {%- else -%}
+                <span>{{ cart.total_price | money_with_currency }}</span>
+              {%- endif -%}
+            </div>
           </div>
           <a href="{{ routes.cart_url }}" class="button button--secondary button--full">{{ 'cart.view' | t: count: cart.item_count }}</a>
           <form action="{{ routes.cart_url }}" method="post">

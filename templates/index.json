@@ -12,12 +12,31 @@
     "slideshow": {
       "type": "slideshow",
       "blocks": {
+        "slide_dKYgU9": {
+          "type": "slide",
+          "settings": {
+            "video": "shopify://files/videos/10378795-uhd_4096_2160_25fps.mp4",
+            "mobile_video": "shopify://files/videos/8693838-uhd_2160_4096_24fps.mp4",
+            "overlay_opacity": 40,
+            "eyebrow": "Designed for movement. Defined by performance.",
+            "heading": "ENGINEERED TO MOVE.",
+            "subheading": "Crafted in natural fibers.",
+            "content_vertical": "bottom",
+            "content_horizontal": "left",
+            "mobile_content_vertical": "inherit",
+            "mobile_content_horizontal": "inherit",
+            "button_label": "Explore",
+            "button_link": "",
+            "button_style": "inherit"
+          }
+        },
         "slide_1": {
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/Minimalist_Neutral_Fashion_Editorial-1_d2cf70b3-c9fb-4cb2-a1bd-e95fcc1fe8ad.png",
             "mobile_image": "shopify://shop_images/Architectural_Elegance_in_Neutrals-2_ecb52d18-9113-4592-ba1a-9808c671a583.png",
             "overlay_opacity": 40,
+            "eyebrow": "Seasonal Campaign",
             "heading": "Aurev Autumn / Winter",
             "subheading": "Tailored silhouettes crafted in natural fibers.",
             "content_vertical": "bottom",
@@ -35,6 +54,7 @@
             "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
             "mobile_image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
             "overlay_opacity": 40,
+            "eyebrow": "Seasonal Campaign",
             "heading": "New Silhouettes",
             "subheading": "Architectural tailoring for effortless movement.",
             "content_vertical": "bottom",
@@ -48,6 +68,7 @@
         }
       },
       "block_order": [
+        "slide_dKYgU9",
         "slide_1",
         "slide_2"
       ],
@@ -292,8 +313,175 @@
         "product_pin_fEBHkn"
       ],
       "settings": {
+        "eyebrow": "Editorial Lookbook",
         "heading": "Shop the Look",
+        "subtitle": "Select a numbered pin to inspect each garment in the ensemble.",
         "image": "shopify://shop_images/6da382322c8c_a_clean_studio_portrait_product_photo_a_young_a.png",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "editorial_showcase": {
+      "type": "editorial-showcase",
+      "blocks": {
+        "piece_1": {
+          "type": "piece",
+          "settings": {
+            "product": "",
+            "image": "shopify://shop_images/Minimalist_Neutral_Fashion_Editorial-1_d2cf70b3-c9fb-4cb2-a1bd-e95fcc1fe8ad.png",
+            "title": "Architectural Trench",
+            "caption": "Heavyweight brushed cotton twill",
+            "link": ""
+          }
+        },
+        "piece_2": {
+          "type": "piece",
+          "settings": {
+            "product": "",
+            "image": "shopify://shop_images/Architectural_Elegance_in_Neutrals-2_ecb52d18-9113-4592-ba1a-9808c671a583.png",
+            "title": "Structured Wool Coat",
+            "caption": "Relaxed atelier silhouette",
+            "link": ""
+          }
+        },
+        "piece_3": {
+          "type": "piece",
+          "settings": {
+            "product": "",
+            "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
+            "title": "Monolith Knit Ensemble",
+            "caption": "Traceable merino blend",
+            "link": ""
+          }
+        },
+        "piece_4": {
+          "type": "piece",
+          "settings": {
+            "product": "",
+            "image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
+            "title": "Tailored Trouser Edit",
+            "caption": "Precision pleated drape",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "piece_1",
+        "piece_2",
+        "piece_3",
+        "piece_4"
+      ],
+      "settings": {
+        "eyebrow": "Capsule Story",
+        "heading": "Sculpted Tailoring for Quiet Mornings",
+        "text": "<p>An asymmetric study in heavyweight wool, brushed cotton twill, and relaxed architectural drape.</p>",
+        "button_label": "Explore Capsule",
+        "button_link": "",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "capsule_builder": {
+      "type": "capsule-builder",
+      "blocks": {
+        "slot_1": {
+          "type": "slot",
+          "settings": {
+            "slot_label": "Outerwear & Layers",
+            "collection": "all"
+          }
+        },
+        "slot_2": {
+          "type": "slot",
+          "settings": {
+            "slot_label": "Activewear",
+            "collection": "aurev-activewear"
+          }
+        },
+        "slot_3": {
+          "type": "slot",
+          "settings": {
+            "slot_label": "Accessories",
+            "collection": "aurev-accessories"
+          }
+        }
+      },
+      "block_order": [
+        "slot_1",
+        "slot_2",
+        "slot_3"
+      ],
+      "settings": {
+        "eyebrow": "Wardrobe System",
+        "heading": "Capsule Wardrobe Builder",
+        "subtext": "Select one piece from each category to build a coordinated seasonal wardrobe.",
+        "button_label": "Add Wardrobe to Bag",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "style_quiz": {
+      "type": "style-quiz",
+      "blocks": {
+        "res_1": {
+          "type": "result",
+          "settings": {
+            "title": "The Tailored Atelier Edit",
+            "description": "Structured silhouettes crafted in organic cotton and brushed wool.",
+            "collection": "all"
+          }
+        },
+        "res_2": {
+          "type": "result",
+          "settings": {
+            "title": "The Motion & Active Edit",
+            "description": "Streamlined activewear engineered for breathability and stretch.",
+            "collection": "aurev-activewear"
+          }
+        },
+        "res_3": {
+          "type": "result",
+          "settings": {
+            "title": "The Travel & Accessories Edit",
+            "description": "Elevated everyday essentials for travel and relaxed dressing.",
+            "collection": "aurev-accessories"
+          }
+        }
+      },
+      "block_order": [
+        "res_1",
+        "res_2",
+        "res_3"
+      ],
+      "settings": {
+        "eyebrow": "Personal Stylist",
+        "heading": "Find Your Signature Edit",
+        "q1_title": "What is the primary occasion?",
+        "q1_opt1": "Everyday Tailoring & Work",
+        "q1_opt2": "Activewear & Movement",
+        "q1_opt3": "Evening, Travel & Accessories",
+        "q2_title": "Which silhouette do you prefer?",
+        "q2_opt1": "Structured & Architectural",
+        "q2_opt2": "Sculpted & Streamlined",
+        "q2_opt3": "Relaxed & Effortless",
+        "q3_title": "Choose your colour palette",
+        "q3_opt1": "Warm Neutrals & Camel",
+        "q3_opt2": "Monochrome & Olive",
+        "q3_opt3": "Deep Navy & Accent",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "drop_spotlight": {
+      "type": "drop-spotlight",
+      "settings": {
+        "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
+        "product": "",
+        "eyebrow": "Limited Release",
+        "heading": "Numbered Atelier Edition",
+        "text": "<p>Produced in strictly numbered batches from traceable European mills. Once sold through, silhouettes are archived.</p>",
+        "show_countdown": true,
+        "timer_label": "Release Closes In",
+        "end_date": "2027-02-01T23:59:59Z",
+        "show_scarcity": true,
+        "button_label": "Explore Release",
+        "button_link": "",
         "color_scheme": "scheme-2"
       }
     },
@@ -479,154 +667,6 @@
         "show_read_more": true,
         "read_more_label": "Read More",
         "color_scheme": "scheme-2"
-      }
-    },
-    "editorial_showcase": {
-      "type": "editorial-showcase",
-      "blocks": {
-        "piece_1": {
-          "type": "piece",
-          "settings": {
-            "image": "shopify://shop_images/Minimalist_Neutral_Fashion_Editorial-1_d2cf70b3-c9fb-4cb2-a1bd-e95fcc1fe8ad.png",
-            "title": "Architectural Trench",
-            "caption": "Heavyweight brushed cotton twill",
-            "link": ""
-          }
-        },
-        "piece_2": {
-          "type": "piece",
-          "settings": {
-            "image": "shopify://shop_images/Architectural_Elegance_in_Neutrals-2_ecb52d18-9113-4592-ba1a-9808c671a583.png",
-            "title": "Structured Wool Coat",
-            "caption": "Relaxed atelier silhouette",
-            "link": ""
-          }
-        },
-        "piece_3": {
-          "type": "piece",
-          "settings": {
-            "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
-            "title": "Monolith Knit Ensemble",
-            "caption": "Traceable merino blend",
-            "link": ""
-          }
-        },
-        "piece_4": {
-          "type": "piece",
-          "settings": {
-            "image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
-            "title": "Tailored Trouser Edit",
-            "caption": "Precision pleated drape",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "piece_1",
-        "piece_2",
-        "piece_3",
-        "piece_4"
-      ],
-      "settings": {
-        "eyebrow": "Capsule Story",
-        "heading": "Sculpted Tailoring for Quiet Mornings",
-        "text": "<p>An asymmetric study in heavyweight wool, brushed cotton twill, and relaxed architectural drape.</p>",
-        "button_label": "Explore Capsule",
-        "button_link": "",
-        "color_scheme": "scheme-1"
-      }
-    },
-    "drop_spotlight": {
-      "type": "drop-spotlight",
-      "settings": {
-        "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
-        "eyebrow": "Limited Release",
-        "heading": "Numbered Atelier Edition",
-        "text": "<p>Produced in strictly numbered batches from traceable European mills. Once sold through, silhouettes are archived.</p>",
-        "show_countdown": true,
-        "timer_label": "Release Closes In",
-        "end_date": "2027-02-01T23:59:59Z",
-        "show_scarcity": true,
-        "button_label": "Explore Release",
-        "button_link": "",
-        "color_scheme": "scheme-2"
-      }
-    },
-    "capsule_builder": {
-      "type": "capsule-builder",
-      "blocks": {
-        "slot_1": {
-          "type": "slot",
-          "settings": {
-            "slot_label": "Outerwear & Layers",
-            "collection": "all"
-          }
-        },
-        "slot_2": {
-          "type": "slot",
-          "settings": {
-            "slot_label": "Activewear",
-            "collection": "aurev-activewear"
-          }
-        },
-        "slot_3": {
-          "type": "slot",
-          "settings": {
-            "slot_label": "Accessories",
-            "collection": "aurev-accessories"
-          }
-        }
-      },
-      "block_order": [
-        "slot_1",
-        "slot_2",
-        "slot_3"
-      ],
-      "settings": {
-        "eyebrow": "Wardrobe System",
-        "heading": "Capsule Wardrobe Builder",
-        "subtext": "Select one piece from each category to build a coordinated seasonal wardrobe.",
-        "button_label": "Add Wardrobe to Bag",
-        "color_scheme": "scheme-2"
-      }
-    },
-    "style_quiz": {
-      "type": "style-quiz",
-      "blocks": {
-        "res_1": {
-          "type": "result",
-          "settings": {
-            "title": "The Tailored Atelier Edit",
-            "description": "Structured silhouettes crafted in organic cotton and brushed wool.",
-            "collection": "all"
-          }
-        },
-        "res_2": {
-          "type": "result",
-          "settings": {
-            "title": "The Motion & Active Edit",
-            "description": "Streamlined activewear engineered for breathability and stretch.",
-            "collection": "aurev-activewear"
-          }
-        },
-        "res_3": {
-          "type": "result",
-          "settings": {
-            "title": "The Travel & Accessories Edit",
-            "description": "Elevated everyday essentials for travel and relaxed dressing.",
-            "collection": "aurev-accessories"
-          }
-        }
-      },
-      "block_order": [
-        "res_1",
-        "res_2",
-        "res_3"
-      ],
-      "settings": {
-        "eyebrow": "Personal Stylist",
-        "heading": "Find Your Signature Edit",
-        "color_scheme": "scheme-1"
       }
     },
     "countdown_banner": {

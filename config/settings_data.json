@@ -1,8 +1,18 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "logo": "shopify://shop_images/AUREV_Minimalist_Black_Logo.png",
     "logo_width": 120,
     "logo_width_mobile": 90,
+    "favicon": "shopify://shop_images/aurev-favicon.png",
     "type_header_font": "playfair_display_n4",
     "heading_scale": 100,
     "heading_letter_spacing": -1,
@@ -19,10 +29,11 @@
     "icon_style": "thin",
     "icon_scale": 20,
     "product_card_style": "luxury-minimal",
-    "badge_style": "rounded",
+    "badge_style": "solid-rect",
     "product_image_ratio": "3 / 4",
     "show_secondary_image": true,
     "show_quick_add": true,
+    "mobile_dock_shop_url": "shopify://collections/aurev-mens-fashion",
     "cart_type": "drawer",
     "cart_drawer_style": "right",
     "free_shipping_threshold": 150,
@@ -124,7 +135,7 @@
       "cart_drawer_style": "right",
       "free_shipping_threshold": 150,
       "show_cart_note": true,
-    "show_cart_upsell": true,
+      "show_cart_upsell": true,
       "predictive_search_enabled": true,
       "animations_enabled": true,
       "animation_style": "fade-up",
@@ -217,7 +228,7 @@
       "cart_drawer_style": "right",
       "free_shipping_threshold": 200,
       "show_cart_note": true,
-    "show_cart_upsell": true,
+      "show_cart_upsell": true,
       "predictive_search_enabled": true,
       "animations_enabled": true,
       "animation_style": "fade-up",
@@ -302,7 +313,7 @@
       "cart_drawer_style": "right",
       "free_shipping_threshold": 150,
       "show_cart_note": true,
-    "show_cart_upsell": true,
+      "show_cart_upsell": true,
       "predictive_search_enabled": true,
       "animations_enabled": true,
       "animation_style": "fade-up",
@@ -387,7 +398,7 @@
       "cart_drawer_style": "right",
       "free_shipping_threshold": 150,
       "show_cart_note": true,
-    "show_cart_upsell": true,
+      "show_cart_upsell": true,
       "predictive_search_enabled": true,
       "animations_enabled": true,
       "animation_style": "fade-up",

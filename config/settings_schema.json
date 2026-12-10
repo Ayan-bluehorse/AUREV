@@ -661,10 +661,61 @@
         "label": "Require customer login for wishlist"
       },
       {
+        "type": "header",
+        "content": "Mobile Quick-Navigation Dock"
+      },
+      {
         "type": "checkbox",
         "id": "enable_mobile_quick_bar",
         "default": true,
         "label": "Enable mobile bottom quick-navigation dock"
+      },
+      {
+        "type": "url",
+        "id": "mobile_dock_shop_url",
+        "label": "Shop button link (defaults to All Products)"
+      },
+      {
+        "type": "text",
+        "id": "mobile_dock_home_label",
+        "default": "Home",
+        "label": "Home label"
+      },
+      {
+        "type": "text",
+        "id": "mobile_dock_shop_label",
+        "default": "Shop",
+        "label": "Shop label"
+      },
+      {
+        "type": "checkbox",
+        "id": "mobile_dock_show_search",
+        "default": true,
+        "label": "Show Search button"
+      },
+      {
+        "type": "text",
+        "id": "mobile_dock_search_label",
+        "default": "Search",
+        "label": "Search label"
+      },
+      {
+        "type": "checkbox",
+        "id": "mobile_dock_show_saved",
+        "default": true,
+        "label": "Show Saved (Wishlist) button"
+      },
+      {
+        "type": "text",
+        "id": "mobile_dock_saved_label",
+        "default": "Saved",
+        "label": "Saved label"
+      },
+      {
+        "type": "text",
+        "id": "mobile_dock_bag_label",
+        "default": "Bag",
+        "label": "Bag label"
       }
     ]
   },

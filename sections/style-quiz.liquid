@@ -1,0 +1,263 @@
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-style-quiz="{{ section.id }}">
+  <div class="page-width">
+    <div class="aurev-quiz">
+      <header class="aurev-quiz__header">
+        <div>
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="aurev-eyebrow" style="margin-bottom:0.45rem;">{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="h2" style="margin:0;">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+        </div>
+        <div class="aurev-quiz__progress-wrap" data-quiz-progress-wrap>
+          <span class="aurev-eyebrow" data-quiz-step-label>Step 1 of 3</span>
+          <div class="aurev-quiz__progress" aria-hidden="true">
+            <span class="is-active" data-quiz-bar="0"></span>
+            <span data-quiz-bar="1"></span>
+            <span data-quiz-bar="2"></span>
+          </div>
+        </div>
+      </header>
+
+      {%- comment -%} Step 1: Occasion {%- endcomment -%}
+      <div class="aurev-quiz__step" data-quiz-step="0">
+        <h3 class="h3" style="margin:0 0 0.35rem;">{{ section.settings.q1_title | default: 'What is the primary occasion?' | escape }}</h3>
+        <p class="text-muted" style="margin:0 0 1.25rem; font-size:0.875rem;">Choose the setting that best fits your wardrobe need.</p>
+        <div class="aurev-quiz__options">
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="0" data-quiz-tag="0">
+            <span class="aurev-eyebrow">Option A</span>
+            <strong>{{ section.settings.q1_opt1 | default: 'Everyday Tailoring & Work' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Crisp layers, trousers &amp; blazers</span>
+          </button>
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="0" data-quiz-tag="1">
+            <span class="aurev-eyebrow">Option B</span>
+            <strong>{{ section.settings.q1_opt2 | default: 'Activewear & Movement' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Breathable stretch &amp; studio essentials</span>
+          </button>
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="0" data-quiz-tag="2">
+            <span class="aurev-eyebrow">Option C</span>
+            <strong>{{ section.settings.q1_opt3 | default: 'Evening, Travel & Accessories' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Statement finishing pieces</span>
+          </button>
+        </div>
+      </div>
+
+      {%- comment -%} Step 2: Silhouette {%- endcomment -%}
+      <div class="aurev-quiz__step" data-quiz-step="1" hidden>
+        <h3 class="h3" style="margin:0 0 0.35rem;">{{ section.settings.q2_title | default: 'Which silhouette do you prefer?' | escape }}</h3>
+        <p class="text-muted" style="margin:0 0 1.25rem; font-size:0.875rem;">Select your preferred cut and drape.</p>
+        <div class="aurev-quiz__options">
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="1" data-quiz-tag="0">
+            <span class="aurev-eyebrow">Option A</span>
+            <strong>{{ section.settings.q2_opt1 | default: 'Structured & Architectural' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Clean lines and tailored shoulders</span>
+          </button>
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="1" data-quiz-tag="1">
+            <span class="aurev-eyebrow">Option B</span>
+            <strong>{{ section.settings.q2_opt2 | default: 'Sculpted & Streamlined' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Contoured fit built for motion</span>
+          </button>
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="1" data-quiz-tag="2">
+            <span class="aurev-eyebrow">Option C</span>
+            <strong>{{ section.settings.q2_opt3 | default: 'Relaxed & Effortless' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Fluid drape for all-day comfort</span>
+          </button>
+        </div>
+        <button type="button" class="link-underline" style="margin-top:1.25rem; background:none; border:0; padding:0; cursor:pointer;" data-quiz-back="0">&larr; Back</button>
+      </div>
+
+      {%- comment -%} Step 3: Palette {%- endcomment -%}
+      <div class="aurev-quiz__step" data-quiz-step="2" hidden>
+        <h3 class="h3" style="margin:0 0 0.35rem;">{{ section.settings.q3_title | default: 'Choose your colour palette' | escape }}</h3>
+        <p class="text-muted" style="margin:0 0 1.25rem; font-size:0.875rem;">Pick the tones you gravitate toward most.</p>
+        <div class="aurev-quiz__options">
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="2" data-quiz-tag="0">
+            <span class="aurev-quiz__swatches" aria-hidden="true">
+              <i style="background:#e8dfd1;"></i><i style="background:#8c6d46;"></i><i style="background:#1a1918;"></i>
+            </span>
+            <strong>{{ section.settings.q3_opt1 | default: 'Warm Neutrals & Camel' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Oatmeal, stone, sand &amp; espresso</span>
+          </button>
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="2" data-quiz-tag="1">
+            <span class="aurev-quiz__swatches" aria-hidden="true">
+              <i style="background:#1a1918;"></i><i style="background:#4b5548;"></i><i style="background:#d9d9d6;"></i>
+            </span>
+            <strong>{{ section.settings.q3_opt2 | default: 'Monochrome & Olive' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Charcoal, slate, olive &amp; chalk</span>
+          </button>
+          <button type="button" class="aurev-quiz__opt" data-quiz-answer="2" data-quiz-tag="2">
+            <span class="aurev-quiz__swatches" aria-hidden="true">
+              <i style="background:#1c2536;"></i><i style="background:#b66a4b;"></i><i style="background:#faf8f5;"></i>
+            </span>
+            <strong>{{ section.settings.q3_opt3 | default: 'Deep Navy & Accent' | escape }}</strong>
+            <span class="text-muted" style="font-size:0.82rem;">Midnight navy, terracotta &amp; ivory</span>
+          </button>
+        </div>
+        <button type="button" class="link-underline" style="margin-top:1.25rem; background:none; border:0; padding:0; cursor:pointer;" data-quiz-back="1">&larr; Back</button>
+      </div>
+
+      {%- comment -%} Results Panels (matched by dominant selection) {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign res_col = block.settings.collection | default: collections.all
+        -%}
+        <div class="aurev-quiz__result" data-quiz-result="{{ forloop.index0 }}" hidden {{ block.shopify_attributes }}>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:1.5rem; padding-bottom:1.25rem; border-bottom:1px solid var(--color-border);">
+            <div>
+              <span class="aurev-eyebrow" style="margin-bottom:0.35rem;">Your Curated Match</span>
+              <h3 class="h2" style="margin:0 0 0.35rem;">{{ block.settings.title | default: res_col.title | escape }}</h3>
+              {%- if block.settings.description != blank -%}
+                <p class="text-muted" style="margin:0; font-size:0.9rem;">{{ block.settings.description | escape }}</p>
+              {%- endif -%}
+            </div>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+              <button type="button" class="button button--secondary button--sm" data-quiz-retake>Retake Quiz</button>
+              <a href="{{ res_col.url }}" class="button button--sm">Shop Collection &rarr;</a>
+            </div>
+          </div>
+
+          <div class="grid grid--2-col grid--4-col-desktop" style="gap:1.25rem;">
+            {%- for prod in res_col.products limit: 4 -%}
+              {%- assign pv = prod.selected_or_first_available_variant -%}
+              <article class="aurev-quiz__card">
+                <a href="{{ prod.url }}" class="aurev-quiz__card-media">
+                  {%- if prod.featured_media -%}
+                    {% render 'responsive-image', image: prod.featured_media, loading: 'lazy', sizes: '(min-width: 990px) 22vw, 45vw', alt: prod.title %}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </a>
+                <div class="aurev-quiz__card-body">
+                  <a href="{{ prod.url }}" style="font-family:var(--font-heading--family); font-size:0.98rem; text-decoration:none; font-weight:500;">{{ prod.title | escape }}</a>
+                  <div class="price" style="font-size:0.85rem; margin:0.25rem 0 0.65rem;">
+                    {%- if pv.compare_at_price > pv.price -%}
+                      <span style="color:var(--color-sale);">{{ pv.price | money }}</span>
+                      <s class="text-muted" style="margin-left:0.3rem;">{{ pv.compare_at_price | money }}</s>
+                    {%- else -%}
+                      <span>{{ pv.price | money }}</span>
+                    {%- endif -%}
+                  </div>
+                  <div style="margin-top:auto;">
+                    {%- if prod.has_only_default_variant -%}
+                      <product-form>
+                        {%- form 'product', prod -%}
+                          <input type="hidden" name="id" value="{{ pv.id }}">
+                          <button type="submit" class="button button--sm button--full" {% unless pv.available %}disabled{% endunless %}>
+                            {%- if pv.available -%}Add to Bag{%- else -%}Sold Out{%- endif -%}
+                          </button>
+                        {%- endform -%}
+                      </product-form>
+                    {%- else -%}
+                      <button type="button" class="button button--sm button--full" data-quick-view="{{ prod.url }}">Select Size</button>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-style-quiz="{{ section.id }}"]');
+    if (!root) return;
+    const steps = root.querySelectorAll('[data-quiz-step]');
+    const results = root.querySelectorAll('[data-quiz-result]');
+    const bars = root.querySelectorAll('[data-quiz-bar]');
+    const stepLabel = root.querySelector('[data-quiz-step-label]');
+    const progressWrap = root.querySelector('[data-quiz-progress-wrap]');
+    const scores = [0, 0, 0];
+
+    const showStep = (idx) => {
+      steps.forEach((s) => { s.hidden = s.dataset.quizStep !== String(idx); });
+      results.forEach((r) => { r.hidden = true; });
+      if (progressWrap) progressWrap.hidden = false;
+      if (stepLabel) stepLabel.textContent = `Step ${idx + 1} of 3`;
+      bars.forEach((b, i) => b.classList.toggle('is-active', i <= idx));
+    };
+
+    const showResult = () => {
+      steps.forEach((s) => { s.hidden = true; });
+      if (progressWrap) progressWrap.hidden = true;
+      let bestIdx = 0;
+      if (scores[1] > scores[bestIdx]) bestIdx = 1;
+      if (scores[2] > scores[bestIdx]) bestIdx = 2;
+      const clampedIdx = Math.min(bestIdx, Math.max(0, results.length - 1));
+      results.forEach((r) => { r.hidden = r.dataset.quizResult !== String(clampedIdx); });
+    };
+
+    root.querySelectorAll('[data-quiz-answer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const stepIdx = Number(btn.dataset.quizAnswer);
+        const tagIdx = Number(btn.dataset.quizTag || 0);
+        scores[tagIdx] = (scores[tagIdx] || 0) + 1;
+        if (stepIdx < 2) {
+          showStep(stepIdx + 1);
+        } else {
+          showResult();
+        }
+      });
+    });
+
+    root.querySelectorAll('[data-quiz-back]').forEach((btn) => {
+      btn.addEventListener('click', () => showStep(Number(btn.dataset.quizBack || 0)));
+    });
+
+    root.querySelectorAll('[data-quiz-retake]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scores[0] = 0; scores[1] = 0; scores[2] = 0;
+        showStep(0);
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Interactive style quiz",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "default": "Personal Stylist", "label": "Eyebrow label" },
+    { "type": "text", "id": "heading", "default": "Find Your Signature Edit", "label": "Heading" },
+    { "type": "text", "id": "q1_title", "default": "What is the primary occasion?", "label": "Question 1 heading" },
+    { "type": "text", "id": "q1_opt1", "default": "Everyday Tailoring & Work", "label": "Q1 Option A" },
+    { "type": "text", "id": "q1_opt2", "default": "Activewear & Movement", "label": "Q1 Option B" },
+    { "type": "text", "id": "q1_opt3", "default": "Evening, Travel & Accessories", "label": "Q1 Option C" },
+    { "type": "text", "id": "q2_title", "default": "Which silhouette do you prefer?", "label": "Question 2 heading" },
+    { "type": "text", "id": "q2_opt1", "default": "Structured & Architectural", "label": "Q2 Option A" },
+    { "type": "text", "id": "q2_opt2", "default": "Sculpted & Streamlined", "label": "Q2 Option B" },
+    { "type": "text", "id": "q2_opt3", "default": "Relaxed & Effortless", "label": "Q2 Option C" },
+    { "type": "text", "id": "q3_title", "default": "Choose your colour palette", "label": "Question 3 heading" },
+    { "type": "text", "id": "q3_opt1", "default": "Warm Neutrals & Camel", "label": "Q3 Option A" },
+    { "type": "text", "id": "q3_opt2", "default": "Monochrome & Olive", "label": "Q3 Option B" },
+    { "type": "text", "id": "q3_opt3", "default": "Deep Navy & Accent", "label": "Q3 Option C" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "result",
+      "name": "Style match collection",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "title", "default": "The Tailored Edit", "label": "Result title" },
+        { "type": "text", "id": "description", "default": "Refined silhouettes tailored for effortless everyday poise.", "label": "Result description" },
+        { "type": "collection", "id": "collection", "label": "Recommended collection" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Interactive style quiz",
+      "blocks": [
+        { "type": "result", "settings": { "title": "The Tailored Atelier Edit" } },
+        { "type": "result", "settings": { "title": "The Motion & Active Edit" } },
+        { "type": "result", "settings": { "title": "The Travel & Accessories Edit" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -590,6 +590,45 @@
         "color_scheme": "scheme-2"
       }
     },
+    "style_quiz": {
+      "type": "style-quiz",
+      "blocks": {
+        "res_1": {
+          "type": "result",
+          "settings": {
+            "title": "The Tailored Atelier Edit",
+            "description": "Structured silhouettes crafted in organic cotton and brushed wool.",
+            "collection": "all"
+          }
+        },
+        "res_2": {
+          "type": "result",
+          "settings": {
+            "title": "The Motion & Active Edit",
+            "description": "Streamlined activewear engineered for breathability and stretch.",
+            "collection": "aurev-activewear"
+          }
+        },
+        "res_3": {
+          "type": "result",
+          "settings": {
+            "title": "The Travel & Accessories Edit",
+            "description": "Elevated everyday essentials for travel and relaxed dressing.",
+            "collection": "aurev-accessories"
+          }
+        }
+      },
+      "block_order": [
+        "res_1",
+        "res_2",
+        "res_3"
+      ],
+      "settings": {
+        "eyebrow": "Personal Stylist",
+        "heading": "Find Your Signature Edit",
+        "color_scheme": "scheme-1"
+      }
+    },
     "countdown_banner": {
       "type": "countdown-banner",
       "settings": {
@@ -623,6 +662,7 @@
     "shop_the_look",
     "editorial_showcase",
     "capsule_builder",
+    "style_quiz",
     "drop_spotlight",
     "image_comparison",
     "testimonials",

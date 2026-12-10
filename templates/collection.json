@@ -11,6 +11,24 @@
   "sections": {
     "main": {
       "type": "collection",
+      "blocks": {
+        "editorial_break_1": {
+          "type": "editorial_break",
+          "settings": {
+            "position": 5,
+            "span_2_col": true,
+            "image": "shopify://shop_images/Minimalist_Neutral_Fashion_Editorial-1_d2cf70b3-c9fb-4cb2-a1bd-e95fcc1fe8ad.png",
+            "eyebrow": "Seasonal Edit",
+            "heading": "Crafted in Natural Fibers",
+            "text": "Explore our curated seasonal capsule.",
+            "button_label": "Explore Edit",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "editorial_break_1"
+      ],
       "settings": {
         "banner_style": "overlay",
         "banner_image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",

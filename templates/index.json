@@ -481,6 +481,61 @@
         "color_scheme": "scheme-2"
       }
     },
+    "editorial_showcase": {
+      "type": "editorial-showcase",
+      "blocks": {
+        "piece_1": {
+          "type": "piece",
+          "settings": {
+            "image": "shopify://shop_images/Minimalist_Neutral_Fashion_Editorial-1_d2cf70b3-c9fb-4cb2-a1bd-e95fcc1fe8ad.png",
+            "title": "Architectural Trench",
+            "caption": "Heavyweight brushed cotton twill",
+            "link": ""
+          }
+        },
+        "piece_2": {
+          "type": "piece",
+          "settings": {
+            "image": "shopify://shop_images/Architectural_Elegance_in_Neutrals-2_ecb52d18-9113-4592-ba1a-9808c671a583.png",
+            "title": "Structured Wool Coat",
+            "caption": "Relaxed atelier silhouette",
+            "link": ""
+          }
+        },
+        "piece_3": {
+          "type": "piece",
+          "settings": {
+            "image": "shopify://shop_images/Brutalist_Streetwear_Editorial_Ensemble-1_87a633e6-13cf-4d5f-9e5f-ff0b738346c6.png",
+            "title": "Monolith Knit Ensemble",
+            "caption": "Traceable merino blend",
+            "link": ""
+          }
+        },
+        "piece_4": {
+          "type": "piece",
+          "settings": {
+            "image": "shopify://shop_images/Modern_Concrete_Streetwear_Editorial-2_2df40ce4-3b2a-42ea-aa52-b92c3929e94d.png",
+            "title": "Tailored Trouser Edit",
+            "caption": "Precision pleated drape",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "piece_1",
+        "piece_2",
+        "piece_3",
+        "piece_4"
+      ],
+      "settings": {
+        "eyebrow": "01 / Capsule Story",
+        "heading": "Sculpted Tailoring for Quiet Mornings",
+        "text": "<p>An asymmetric study in heavyweight wool, brushed cotton twill, and relaxed architectural drape.</p>",
+        "button_label": "Explore Capsule",
+        "button_link": "",
+        "color_scheme": "scheme-1"
+      }
+    },
     "countdown_banner": {
       "type": "countdown-banner",
       "settings": {
@@ -512,6 +567,7 @@
     "image_with_text",
     "product_tabs",
     "shop_the_look",
+    "editorial_showcase",
     "image_comparison",
     "testimonials",
     "trust_badges",

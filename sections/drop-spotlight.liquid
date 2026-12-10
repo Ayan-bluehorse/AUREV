@@ -1,0 +1,153 @@
+{%- liquid
+  assign drop_product = section.settings.product
+  assign drop_variant = drop_product.selected_or_first_available_variant
+-%}
+
+<section class="section-spacing color-{{ section.settings.color_scheme }} color-section" data-drop-spotlight="{{ section.id }}">
+  <div class="page-width">
+    <div class="aurev-drop">
+      <div class="aurev-drop__media">
+        {%- if section.settings.video != blank -%}
+          {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, class: 'aurev-drop__video' }}
+        {%- elsif section.settings.image != blank -%}
+          {%- assign drop_alt = section.settings.heading | default: drop_product.title | default: shop.name -%}
+          {% render 'responsive-image', image: section.settings.image, loading: 'lazy', sizes: '(min-width: 990px) 52vw, 100vw', alt: drop_alt %}
+        {%- elsif drop_product.featured_media -%}
+          {% render 'responsive-image', image: drop_product.featured_media, loading: 'lazy', sizes: '(min-width: 990px) 52vw, 100vw', alt: drop_product.title %}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag }}
+        {%- endif -%}
+
+        <div class="aurev-drop__scrim" aria-hidden="true"></div>
+
+        {%- if section.settings.show_countdown and section.settings.end_date != blank -%}
+          <div class="aurev-drop__timer" data-drop-countdown="{{ section.settings.end_date | escape }}">
+            <span class="aurev-eyebrow" style="color:rgba(250,248,245,0.8);">{{ section.settings.timer_label | default: 'Release Window' | escape }}</span>
+            <div class="aurev-drop__timer-grid">
+              <div><strong data-cd-days>00</strong><span>Days</span></div>
+              <div><strong data-cd-hours>00</strong><span>Hrs</span></div>
+              <div><strong data-cd-mins>00</strong><span>Min</span></div>
+              <div><strong data-cd-secs>00</strong><span>Sec</span></div>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="aurev-drop__panel">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="aurev-eyebrow" style="margin-bottom:0.6rem;">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        <h2 class="h1" style="margin:0 0 0.85rem;">
+          {{ section.settings.heading | default: drop_product.title | default: 'Limited Archive Release' | escape }}
+        </h2>
+
+        {%- if section.settings.text != blank -%}
+          <div class="text-muted" style="margin-bottom:1.5rem; line-height:1.65;">
+            {{ section.settings.text }}
+          </div>
+        {%- endif -%}
+
+        {%- if drop_product != blank -%}
+          <div class="aurev-drop__product-box">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin-bottom:0.85rem;">
+              <a href="{{ drop_product.url }}" style="font-family:var(--font-heading--family); font-size:1.15rem; text-decoration:none;">
+                {{ drop_product.title | escape }}
+              </a>
+              <div class="price" style="font-size:1rem; font-weight:500;">
+                <span>{{ drop_variant.price | money }}</span>
+                {%- if drop_variant.compare_at_price > drop_variant.price -%}
+                  <s class="text-muted" style="margin-left:0.4rem; font-size:0.85em;">{{ drop_variant.compare_at_price | money }}</s>
+                {%- endif -%}
+              </div>
+            </div>
+
+            {%- if section.settings.show_scarcity and drop_variant.inventory_management == 'shopify' and drop_variant.inventory_quantity > 0 and drop_variant.inventory_quantity <= 15 -%}
+              <div style="margin-bottom:0.9rem; font-size:0.78rem; color:var(--color-sale); font-variant-numeric:tabular-nums;">
+                Limited edition &mdash; only {{ drop_variant.inventory_quantity }} remaining in this batch
+              </div>
+            {%- endif -%}
+
+            <product-form>
+              {%- form 'product', drop_product -%}
+                {%- unless drop_product.has_only_default_variant -%}
+                  <label class="aurev-eyebrow" for="DropVariant-{{ section.id }}" style="margin-bottom:0.35rem;">Select Option</label>
+                  <select id="DropVariant-{{ section.id }}" name="id" class="select__select" style="width:100%; margin-bottom:0.85rem;">
+                    {%- for v in drop_product.variants -%}
+                      <option value="{{ v.id }}" {% unless v.available %}disabled{% endunless %} {% if v.id == drop_variant.id %}selected{% endif %}>
+                        {{ v.title | escape }} &mdash; {{ v.price | money }}{% unless v.available %} (Sold out){% endunless %}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                {%- else -%}
+                  <input type="hidden" name="id" value="{{ drop_variant.id }}">
+                {%- endunless -%}
+
+                <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+                  <button type="submit" class="button" style="flex:1;" {% unless drop_variant.available %}disabled{% endunless %}>
+                    {%- if drop_variant.available -%}{{ section.settings.button_label | default: 'Acquire Piece' | escape }}{%- else -%}Sold Out{%- endif -%}
+                  </button>
+                  <a href="{{ drop_product.url }}" class="button button--secondary">View Details</a>
+                </div>
+              {%- endform -%}
+            </product-form>
+          </div>
+        {%- elsif section.settings.button_label != blank -%}
+          {%- assign drop_url = section.settings.button_link | default: routes.all_products_collection_url -%}
+          {% render 'button', label: section.settings.button_label, url: drop_url %}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-drop-spotlight="{{ section.id }}"]');
+    if (!root) return;
+    const timer = root.querySelector('[data-drop-countdown]');
+    if (!timer) return;
+    const target = Date.parse(timer.dataset.dropCountdown);
+    if (Number.isNaN(target)) return;
+    const dEl = timer.querySelector('[data-cd-days]');
+    const hEl = timer.querySelector('[data-cd-hours]');
+    const mEl = timer.querySelector('[data-cd-mins]');
+    const sEl = timer.querySelector('[data-cd-secs]');
+    const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hrs = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      if (dEl) dEl.textContent = pad(days);
+      if (hEl) hEl.textContent = pad(hrs);
+      if (mEl) mEl.textContent = pad(mins);
+      if (sEl) sEl.textContent = pad(secs);
+    };
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Archive drop spotlight",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Campaign video (autoplay, muted)" },
+    { "type": "image_picker", "id": "image", "label": "Campaign image (fallback)" },
+    { "type": "product", "id": "product", "label": "Featured drop product" },
+    { "type": "text", "id": "eyebrow", "default": "DROP 01 / LIMITED RELEASE", "label": "Eyebrow label" },
+    { "type": "text", "id": "heading", "default": "Numbered Atelier Edition", "label": "Heading" },
+    { "type": "richtext", "id": "text", "default": "<p>Produced in strictly numbered batches from traceable European mills. Once sold through, silhouettes are archived.</p>", "label": "Story text" },
+    { "type": "checkbox", "id": "show_countdown", "default": true, "label": "Show live countdown timer" },
+    { "type": "text", "id": "timer_label", "default": "Release Closes In", "label": "Timer label" },
+    { "type": "text", "id": "end_date", "default": "2027-02-01T23:59:59Z", "label": "Countdown end date (ISO)" },
+    { "type": "checkbox", "id": "show_scarcity", "default": true, "label": "Show low-stock batch count" },
+    { "type": "text", "id": "button_label", "default": "Acquire Piece", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Fallback link (when no product selected)" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" }
+  ],
+  "presets": [{ "name": "Archive drop spotlight" }]
+}
+{% endschema %}
